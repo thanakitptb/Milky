@@ -1,18 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="120" fill="#FFEFE0"/>
-  <circle cx="256" cy="272" r="168" fill="#FFFDF9" stroke="#5A4238" stroke-width="14"/>
-  <path d="M126 196 L104 96 L204 148 Z" fill="#FFFDF9" stroke="#5A4238" stroke-width="14" stroke-linejoin="round"/>
-  <path d="M138 176 L124 122 L182 152 Z" fill="#FFC4C4"/>
-  <path d="M386 196 L408 96 L308 148 Z" fill="#FFFDF9" stroke="#5A4238" stroke-width="14" stroke-linejoin="round"/>
-  <path d="M374 176 L388 122 L330 152 Z" fill="#FFC4C4"/>
-  <circle cx="192" cy="256" r="18" fill="#5A4238"/>
-  <circle cx="186" cy="249" r="6" fill="#FFFFFF"/>
-  <circle cx="320" cy="256" r="18" fill="#5A4238"/>
-  <circle cx="314" cy="249" r="6" fill="#FFFFFF"/>
-  <ellipse cx="144" cy="288" rx="24" ry="15" fill="#FFA8A8" opacity="0.7"/>
-  <ellipse cx="368" cy="288" rx="24" ry="15" fill="#FFA8A8" opacity="0.7"/>
-  <polygon points="246,274 266,274 256,286" fill="#F48C72"/>
-  <path d="M232 294 Q256 314 280 294" fill="none" stroke="#5A4238" stroke-width="10" stroke-linecap="round"/>
-  <path d="M188 358 Q256 404 324 358 Q292 426 256 426 Q220 426 188 358 Z" fill="#FFE0D6" stroke="#5A4238" stroke-width="10"/>
-  <circle cx="256" cy="390" r="10" fill="#F48C72"/>
+  <rect width="512" height="512" rx="115" fill="#F6DCD1"/>
+  <g transform="translate(36, 56) scale(2.68)">
+    <!-- Mini Plush Pony on Left -->
+    <g transform="translate(2, 58) scale(0.42)">
+      <path d="M34 106 Q14 98 16 116 Q16 130 34 124 Z" fill="#C88E5B" stroke="#5A4238" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M68 38 Q74 22 82 28 Q90 20 94 38 Z" fill="#C88E5B" stroke="#5A4238" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M46 58 L38 30 L64 44 Z" fill="#EAD5BE" stroke="#5A4238" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M114 58 L122 30 L96 44 Z" fill="#EAD5BE" stroke="#5A4238" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M73 45 L80 20 L87 45 Z" fill="#F3E7D3" stroke="#5A4238" stroke-width="3.8" stroke-linejoin="round"/>
+      <ellipse cx="80" cy="116" rx="34" ry="26" fill="#EAD5BE" stroke="#5A4238" stroke-width="4"/>
+      <ellipse cx="80" cy="119" rx="18" ry="17" fill="#FAF4EE"/>
+      <rect x="48" y="122" width="16" height="22" rx="8" fill="#EAD5BE" stroke="#5A4238" stroke-width="3.8"/>
+      <path d="M49 135 Q56 132 63 135 L63 140 Q56 146 49 140 Z" fill="#5C3B28"/>
+      <rect x="96" y="122" width="16" height="22" rx="8" fill="#EAD5BE" stroke="#5A4238" stroke-width="3.8"/>
+      <path d="M97 135 Q104 132 111 135 L111 140 Q104 146 97 140 Z" fill="#5C3B28"/>
+      <ellipse cx="80" cy="78" rx="44" ry="37" fill="#EAD5BE" stroke="#5A4238" stroke-width="4"/>
+      <ellipse cx="80" cy="95" rx="23" ry="16" fill="#FAF4EE" stroke="#5A4238" stroke-width="3"/>
+      <circle cx="58" cy="78" r="6" fill="#5A4238"/>
+      <circle cx="102" cy="78" r="6" fill="#5A4238"/>
+      <circle cx="72" cy="92" r="2.6" fill="#C9968C"/>
+      <circle cx="88" cy="92" r="2.6" fill="#C9968C"/>
+    </g>
+    <!-- Cartoon Swaddled Baby in Cream Horse-Ear Beanie -->
+    <path d="M92 26 Q98 10 104 18 Q110 12 109 27 Z" fill="#E2C39F" stroke="#5A4238" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M68 42 Q58 24 72 28 Q78 32 79 40 Z" fill="#F3E7D3" stroke="#5A4238" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M132 42 Q142 24 128 28 Q122 32 121 40 Z" fill="#F3E7D3" stroke="#5A4238" stroke-width="2.4" stroke-linejoin="round"/>
+    <ellipse cx="100" cy="112" rx="38" ry="34" fill="#F6ECD9" stroke="#5A4238" stroke-width="2.6"/>
+    <path d="M66 105 Q100 120 134 103" fill="none" stroke="#E9D9BE" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M70 120 Q100 132 130 118" fill="none" stroke="#E9D9BE" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="100" cy="64" r="35" fill="#F3E7D3" stroke="#5A4238" stroke-width="2.6"/>
+    <ellipse cx="100" cy="69" rx="27" ry="23" fill="#FFE0C8" stroke="#5A4238" stroke-width="2.2"/>
+    <ellipse cx="78" cy="75" rx="6" ry="3.8" fill="#FFA8A8" opacity="0.65"/>
+    <ellipse cx="122" cy="75" rx="6" ry="3.8" fill="#FFA8A8" opacity="0.65"/>
+    <circle cx="86" cy="67" r="4" fill="#5A4238"/>
+    <circle cx="84.6" cy="65.6" r="1.4" fill="#FFF"/>
+    <circle cx="114" cy="67" r="4" fill="#5A4238"/>
+    <circle cx="112.6" cy="65.6" r="1.4" fill="#FFF"/>
+    <ellipse cx="100" cy="72" rx="2.2" ry="1.5" fill="#E5A38C"/>
+    <path d="M95 77 Q100 82 105 77" fill="none" stroke="#5A4238" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="95" cy="96" rx="7.5" ry="6" fill="#FFE0C8" stroke="#5A4238" stroke-width="2"/>
+    <ellipse cx="105" cy="96" rx="7.5" ry="6" fill="#FFE0C8" stroke="#5A4238" stroke-width="2"/>
+  </g>
 </svg>
