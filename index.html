@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF9F2" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Milky" />
+  <title>Milky — บันทึกมื้อนม &amp; น้องสัตว์เลี้ยง</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+:root {
+  --bg-page: #FFF9F2;
+  --bg-card: #FFFFFF;
+  --bg-soft: #FFF1E2;
+  --bg-nursery: linear-gradient(180deg, #FFEFE0 0%, #FFF7EC 62%, #FDE4CF 62%, #FAD7BC 100%);
+  --text-main: #3D2C24;
+  --text-muted: #8C7366;
+  --border-soft: #F2DFCE;
+  --accent: #F48C72;
+  --accent-dark: #E27358;
+  --accent-soft: #FFE4DC;
+  --chip-bg: #FFF5EC;
+  --chip-active-bg: #F48C72;
+  --chip-active-text: #FFFFFF;
+  --shadow-card: 0 10px 28px -10px rgba(140, 88, 60, 0.14);
+}
+
+body.night-mode {
+  --bg-page: #171210;
+  --bg-card: #241C18;
+  --bg-soft: #2E231D;
+  --bg-nursery: linear-gradient(180deg, #211915 0%, #2C211B 62%, #1D1613 62%, #18120F 100%);
+  --text-main: #F7DEC4;
+  --text-muted: #B69B84;
+  --border-soft: #3B2D25;
+  --accent: #E8A45D;
+  --accent-dark: #D18D47;
+  --accent-soft: #3D2C1E;
+  --chip-bg: #2E231D;
+  --chip-active-bg: #E8A45D;
+  --chip-active-text: #1B1410;
+  --shadow-card: 0 10px 28px -10px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: 'Fredoka', 'Mali', 'Itim', cursive, sans-serif;
+  letter-spacing: 0.01em;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  transition: background-color 0.35s ease, color 0.35s ease;
+  padding-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+button, input, textarea, select {
+  font-family: 'Fredoka', 'Mali', 'Itim', cursive, sans-serif;
+}
+
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.soft-box {
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border-soft);
+}
+
+.nursery-stage {
+  background: var(--bg-nursery);
+  border: 1px solid var(--border-soft);
+  position: relative;
+  overflow: hidden;
+}
+
+.text-muted { color: var(--text-muted); }
+
+.accent-btn {
+  background-color: var(--accent);
+  color: #FFFFFF;
+  transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+body.night-mode .accent-btn { color: #1B1410; }
+.accent-btn:hover { background-color: var(--accent-dark); }
+.accent-btn:active { transform: scale(0.97); }
+
+.chip-btn {
+  background-color: var(--chip-bg);
+  border: 1px solid var(--border-soft);
+  color: var(--text-main);
+  transition: all 0.16s ease;
+}
+.chip-btn.active {
+  background-color: var(--chip-active-bg);
+  border-color: var(--chip-active-bg);
+  color: var(--chip-active-text);
+  font-weight: 600;
+  transform: translateY(-1px);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes happyBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-12px) scale(1.06); }
+  60% { transform: translateY(-2px) scale(0.97); }
+  80% { transform: translateY(-6px) scale(1.03); }
+}
+@keyframes gentleSway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes blinkEyes {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes riseFade {
+  0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-34px) scale(1.15); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.pet-idle { animation: floatSlow 3.2s ease-in-out infinite; transform-origin: center bottom; }
+.pet-happy { animation: happyBounce 0.75s ease-in-out 2; transform-origin: center bottom; }
+.pet-soothe { animation: gentleSway 1.1s ease-in-out 3; transform-origin: center bottom; }
+.pet-eye { transform-box: fill-box; transform-origin: center; animation: blinkEyes 4.6s infinite; }
+.float-particle { position: absolute; pointer-events: none; font-size: 1.15rem; animation: riseFade 1.5s ease-out forwards; }
+.star-twinkle { animation: twinkle 2.8s ease-in-out infinite; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 999px; }
+
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-page) 88%, transparent); border-color: var(--border-soft);">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="baby-avatar-btn" class="relative w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-xl shadow-sm border-2 shrink-0 transition active:scale-95" style="background-color: var(--accent-soft); border-color: var(--accent);" title="ตั้งชื่อ / ใส่รูปเบบี๋">
+          <img id="header-baby-photo" src="" alt="Baby" class="hidden w-full h-full object-cover" />
+          <span id="header-baby-emoji">👶</span>
+        </button>
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" id="baby-name-btn" class="font-bold text-base tracking-tight leading-none hover:underline text-left">Milky</button>
+            <span id="header-baby-age" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background-color: var(--bg-soft); color: var(--text-muted);"></span>
+            <button type="button" id="open-family-modal" class="text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 transition" style="background-color: var(--accent-soft); color: var(--accent-dark);">
+              <span id="sync-status-label">เครื่องนี้ (Local)</span>
+              <span>⚙️</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-muted leading-tight mt-0.5" data-i18n="subtitle">บันทึกมื้อนม + น้องสัตว์เลี้ยง</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex rounded-full p-0.5 border text-xs font-medium" style="background-color: var(--bg-soft); border-color: var(--border-soft);" role="group" aria-label="Language switcher">
+          <button type="button" id="lang-mix" class="lang-btn px-2.5 py-1 rounded-full transition">Mix</button>
+          <button type="button" id="lang-th" class="lang-btn px-2.5 py-1 rounded-full transition">ไทย</button>
+          <button type="button" id="lang-en" class="lang-btn px-2.5 py-1 rounded-full transition">EN</button>
+        </div>
+
+        <button type="button" id="theme-toggle" class="px-3 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">โหมด 3 AM</span>
+        </button>
+
+        <button type="button" id="sound-toggle" class="w-8 h-8 rounded-full border flex items-center justify-center text-sm transition" style="background-color: var(--bg-card); border-color: var(--border-soft);" title="Toggle gentle chime">
+          🔇
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT COLUMN -->
+    <section class="lg:col-span-7 space-y-4">
+
+      <!-- Companion Selector Strip -->
+      <div class="card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-muted" data-i18n="choosePetLabel">น้องสัตว์เลี้ยง • Companion:</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-pet="kitten" class="pet-select-btn chip-btn px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+            <span>🐱</span><span data-i18n="petKitten">โมจิ • Kitten</span>
+          </button>
+          <button type="button" data-pet="bunny" class="pet-select-btn chip-btn px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+            <span>🐰</span><span data-i18n="petBunny">พุดดิ้ง • Bunny</span>
+          </button>
+          <button type="button" data-pet="bear" class="pet-select-btn chip-btn px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+            <span>🐻</span><span data-i18n="petBear">ลาเต้ • Bear</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cozy Nursery Stage & Live Timer -->
+      <div class="nursery-stage rounded-3xl p-4 sm:p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-3 relative z-10">
+          <div class="rounded-2xl px-3.5 py-2 backdrop-blur-sm border" style="background-color: color-mix(in srgb, var(--bg-card) 82%, transparent); border-color: var(--border-soft);">
+            <div class="text-[11px] font-medium text-muted" data-i18n="lastFedLabel">กินนมล่าสุด • Last fed</div>
+            <div id="elapsed-display" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight mt-0.5">--</div>
+            <div id="next-feed-hint" class="text-[11px] font-medium mt-0.5" style="color: var(--accent-dark);">อิ่มสบายท้อง • Happy &amp; full</div>
+          </div>
+
+          <div class="text-right rounded-2xl px-3 py-2 backdrop-blur-sm border" style="background-color: color-mix(in srgb, var(--bg-card) 82%, transparent); border-color: var(--border-soft);">
+            <div class="flex items-center justify-end gap-1.5">
+              <span id="pet-level-badge" class="text-xs font-bold">Lv. 1</span>
+              <span class="text-xs font-semibold" style="color: var(--accent-dark);">⭐ <span id="milk-stars">0</span></span>
+            </div>
+            <div class="w-24 h-2 rounded-full overflow-hidden mt-1.5" style="background-color: var(--border-soft);">
+              <div id="xp-bar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background-color: var(--accent);"></div>
+            </div>
+            <div id="decor-count" class="text-[10px] text-muted mt-1">ของแต่งห้อง 0/4</div>
+          </div>
+        </div>
+
+        <div id="pet-stage" class="relative h-48 sm:h-52 flex flex-col items-center justify-end pt-3 select-none">
+          <div id="decor-mobile" class="absolute top-1 left-1/2 -translate-x-1/2 flex gap-4 text-base transition-opacity duration-500 star-twinkle opacity-25 grayscale" title="Unlock at 10 ⭐">
+            <span>✨</span><span>🌙</span><span>⭐</span>
+          </div>
+          <div id="decor-lamp" class="absolute bottom-5 left-5 sm:left-10 flex flex-col items-center transition-all duration-500 opacity-25 grayscale" title="Unlock at 25 ⭐">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-lg shadow-md" style="background: radial-gradient(circle, #FFE599 0%, #F5B971 75%, transparent 100%);">💡</div>
+            <div class="w-4 h-2 rounded-b-md" style="background-color: var(--border-soft);"></div>
+          </div>
+          <div id="decor-plushie" class="absolute bottom-4 right-6 sm:right-12 text-2xl transition-all duration-500 opacity-25 grayscale" title="Unlock at 45 ⭐">
+            🧸
+          </div>
+          <div id="decor-rug" class="absolute bottom-1 w-44 h-6 rounded-full transition-all duration-500 opacity-20" style="background-color: var(--accent-soft); border: 2px dashed var(--accent);"></div>
+
+          <div id="pet-speech" class="relative z-10 mb-1 px-3.5 py-1.5 rounded-2xl text-xs font-medium shadow-sm border transition-all duration-300" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+            รอป้อนนมอยู่นะ~ • Ready for milk!
+          </div>
+
+          <div id="pet-wrapper" class="relative z-10 pet-idle cursor-pointer" title="Tap to pat!">
+            <div id="pet-svg-container" class="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-Tap Feeding Logger Card -->
+      <div class="card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-base flex items-center gap-2">
+            <span>🍼</span>
+            <span data-i18n="logFeedTitle">บันทึกมื้อนม • Log Feed</span>
+          </h2>
+          <div class="inline-flex rounded-xl p-1 border text-xs font-semibold" style="background-color: var(--bg-soft); border-color: var(--border-soft);">
+            <button type="button" id="mode-breast" class="mode-btn px-3 py-1.5 rounded-lg transition">🤱 <span data-i18n="breastTab">เต้า • Breast</span></button>
+            <button type="button" id="mode-bottle" class="mode-btn px-3 py-1.5 rounded-lg transition">🍼 <span data-i18n="bottleTab">ขวด • Bottle</span></button>
+          </div>
+        </div>
+
+        <!-- BOTTLE CONTROLS -->
+        <div id="bottle-panel" class="hidden space-y-3">
+          <!-- Milk Type: Breast Milk vs Formula -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-semibold text-muted" data-i18n="milkTypeLabel">ชนิดนม • Milk Type:</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="milk-breast-btn" class="chip-btn px-3 py-1.5 rounded-xl text-xs font-semibold active">💛 <span data-i18n="milkBreast">นมแม่ปั๊ม • Breast Milk</span></button>
+              <button type="button" id="milk-formula-btn" class="chip-btn px-3 py-1.5 rounded-xl text-xs font-semibold">🥛 <span data-i18n="milkFormula">นมผง • Formula</span></button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-ml="60" class="ml-preset chip-btn py-2.5 rounded-2xl text-sm font-bold">60 ml</button>
+            <button type="button" data-ml="90" class="ml-preset chip-btn py-2.5 rounded-2xl text-sm font-bold active">90 ml</button>
+            <button type="button" data-ml="120" class="ml-preset chip-btn py-2.5 rounded-2xl text-sm font-bold">120 ml</button>
+            <button type="button" data-ml="150" class="ml-preset chip-btn py-2.5 rounded-2xl text-sm font-bold">150 ml</button>
+          </div>
+
+          <div class="soft-box rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-medium text-muted" data-i18n="adjustAmount">ปรับปริมาณ • Fine-tune:</span>
+            <div class="flex items-center gap-3">
+              <button type="button" id="ml-minus" class="w-9 h-9 rounded-xl font-bold text-lg border flex items-center justify-center" style="background-color: var(--bg-card); border-color: var(--border-soft);">−</button>
+              <span id="ml-current" class="text-lg font-extrabold min-w-[68px] text-center">90 ml</span>
+              <button type="button" id="ml-plus" class="w-9 h-9 rounded-xl font-bold text-lg border flex items-center justify-center" style="background-color: var(--bg-card); border-color: var(--border-soft);">+</button>
+            </div>
+          </div>
+
+          <!-- Backdate / Start Time Bar for Bottle -->
+          <div class="soft-box rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-medium text-muted" data-i18n="feedTimeLabel">เวลาเริ่มกิน • Start Time:</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-offset="0" class="time-offset-btn chip-btn px-2.5 py-1 rounded-lg text-xs font-semibold active" data-i18n="timeNow">ตอนนี้</button>
+              <button type="button" data-offset="5" class="time-offset-btn chip-btn px-2.5 py-1 rounded-lg text-xs font-semibold">-5m</button>
+              <button type="button" data-offset="15" class="time-offset-btn chip-btn px-2.5 py-1 rounded-lg text-xs font-semibold">-15m</button>
+              <input type="time" id="custom-feed-time" class="px-2 py-1 rounded-lg text-xs font-semibold border outline-none" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BREAST CONTROLS (Switch Sides Mid-Feed + Lock-Screen Proof Timer) -->
+        <div id="breast-panel" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="breast-left" class="side-btn chip-btn p-3.5 rounded-2xl text-left relative">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-sm font-bold" data-i18n="leftSide">เต้าซ้าย • Left</span>
+                <span id="last-left-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background-color: var(--accent-soft); color: var(--accent-dark);" data-i18n="lastBadge">ล่าสุด</span>
+              </div>
+              <div id="left-timer-val" class="text-lg font-extrabold tabular-nums mt-1">00:00</div>
+              <div class="text-[11px] opacity-75" data-i18n="tapToStartSide">แตะเริ่ม/สลับข้าง • Tap</div>
+            </button>
+
+            <button type="button" id="breast-right" class="side-btn chip-btn p-3.5 rounded-2xl text-left relative">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-sm font-bold" data-i18n="rightSide">เต้าขวา • Right</span>
+                <span id="last-right-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background-color: var(--accent-soft); color: var(--accent-dark);" data-i18n="lastBadge">ล่าสุด</span>
+              </div>
+              <div id="right-timer-val" class="text-lg font-extrabold tabular-nums mt-1">00:00</div>
+              <div class="text-[11px] opacity-75" data-i18n="tapToStartSide">แตะเริ่ม/สลับข้าง • Tap</div>
+            </button>
+          </div>
+
+          <div class="soft-box rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] text-muted" data-i18n="breastTimerLabel">จับเวลารวม • Total (ล็อกจอได้)</div>
+              <div id="breast-timer-display" class="text-2xl font-extrabold tabular-nums">00:00</div>
+              <div id="timer-start-hint" class="text-[11px] font-medium mt-0.5 hidden" style="color: var(--accent-dark);"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="timer-toggle-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold border" style="background-color: var(--bg-card); border-color: var(--border-soft);">▶ <span data-i18n="startTimer">เริ่ม • Start</span></button>
+              <button type="button" id="timer-reset-btn" class="px-3 py-2 rounded-xl text-xs font-semibold text-muted border" style="background-color: var(--bg-card); border-color: var(--border-soft);">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-Tap Quick-Tag Chips -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-muted" data-i18n="quickTagsLabel">อาการ / โน้ตด่วน • Quick Tags</label>
+            <button type="button" id="clear-tags-btn" class="text-[11px] text-muted underline hidden" data-i18n="clearTags">ล้าง • Clear</button>
+          </div>
+          <div id="quick-tags-container" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Optional Free-Text Comment -->
+        <div>
+          <input
+            type="text"
+            id="feed-comment"
+            class="w-full px-3.5 py-2.5 rounded-2xl text-sm border outline-none transition"
+            style="background-color: var(--bg-soft); border-color: var(--border-soft); color: var(--text-main);"
+            placeholder="พิมพ์โน้ตเพิ่ม (ไม่ใส่ก็ได้) / Optional note..."
+          />
+        </div>
+
+        <!-- Big Primary Save Button -->
+        <button type="button" id="save-feed-btn" class="accent-btn w-full py-3.5 rounded-2xl font-bold text-base shadow-md flex items-center justify-center gap-2">
+          <span>✨</span>
+          <span data-i18n="saveFeedBtn">บันทึกมื้อนม • Log Feed (+10 ⭐)</span>
+        </button>
+
+        <!-- Compact Quick Diaper Strip -->
+        <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--border-soft);">
+          <span class="text-xs font-semibold text-muted" data-i18n="quickDiaperLabel">ผ้าอ้อม • Diaper:</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="log-wet-btn" class="chip-btn px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+              <span>💧</span><span data-i18n="wetDiaper">ฉี่ • Wet</span>
+              <span id="wet-count-badge" class="px-1.5 py-0.5 rounded-full text-[10px]" style="background-color: var(--accent-soft); color: var(--accent-dark);">0</span>
+            </button>
+            <button type="button" id="log-dirty-btn" class="chip-btn px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+              <span>💩</span><span data-i18n="dirtyDiaper">อึ • Dirty</span>
+              <span id="dirty-count-badge" class="px-1.5 py-0.5 rounded-full text-[10px]" style="background-color: var(--accent-soft); color: var(--accent-dark);">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Multi-Day Summary + LINE Export + Timeline -->
+    <section class="lg:col-span-5 space-y-4">
+
+      <!-- Period Filter + Summary Card -->
+      <div class="card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-base" data-i18n="todaySummaryTitle">สรุป • Summary</h2>
+          <button type="button" id="open-line-modal" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition active:scale-95" style="background-color: #06C755;">
+            <span>💬</span>
+            <span data-i18n="copyLineBtn">ส่งเข้า LINE</span>
+          </button>
+        </div>
+
+        <!-- Multi-Day Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl border text-xs font-semibold" style="background-color: var(--bg-soft); border-color: var(--border-soft);">
+          <button type="button" data-range="today" class="range-btn py-1.5 rounded-xl transition" data-i18n="tabToday">วันนี้ • Today</button>
+          <button type="button" data-range="yesterday" class="range-btn py-1.5 rounded-xl transition" data-i18n="tabYesterday">เมื่อวาน • Yesterday</button>
+          <button type="button" data-range="week" class="range-btn py-1.5 rounded-xl transition" data-i18n="tabWeek">7 วัน • 7 Days</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="soft-box rounded-2xl p-3 text-center">
+            <div class="text-[11px] text-muted" data-i18n="statTotalMl">น้ำนมขวด</div>
+            <div id="stat-ml" class="text-lg font-extrabold mt-0.5">0 ml</div>
+            <div id="stat-boba" class="text-[10px] text-muted mt-0.5">≈ 0.0 แก้วชานม</div>
+          </div>
+          <div class="soft-box rounded-2xl p-3 text-center">
+            <div class="text-[11px] text-muted" data-i18n="statFeeds">จำนวนมื้อ</div>
+            <div id="stat-feeds" class="text-lg font-extrabold mt-0.5">0</div>
+            <div class="text-[10px] text-muted mt-0.5" data-i18n="statFeedsSub">มื้อ</div>
+          </div>
+          <div class="soft-box rounded-2xl p-3 text-center">
+            <div class="text-[11px] text-muted" data-i18n="statSpitup">แหวะออก</div>
+            <div id="stat-spitup" class="text-lg font-extrabold mt-0.5">0</div>
+            <div class="text-[10px] text-muted mt-0.5" data-i18n="statSpitupSub">ครั้ง</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed Timeline -->
+      <div class="card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-base" data-i18n="timelineTitle">ประวัติมื้อนม • Feed Log</h2>
+          <span class="text-[11px] text-muted" data-i18n="tapToEditHint">แตะแก้เวลา/โน้ตได้</span>
+        </div>
+
+        <div id="timeline-list" class="space-y-2.5 max-h-[450px] overflow-y-auto pr-1"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- LINE Summary Modal -->
+  <div id="line-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.55);">
+    <div class="card rounded-3xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-white text-xs" style="background-color: #06C755;">💬</span>
+          <span data-i18n="lineModalTitle">สรุปสำหรับส่ง LINE • LINE Summary</span>
+        </h3>
+        <button type="button" id="close-line-modal" class="w-8 h-8 rounded-full flex items-center justify-center text-muted" style="background-color: var(--bg-soft);">✕</button>
+      </div>
+      <textarea id="line-export-text" readonly rows="10" class="w-full rounded-2xl p-3.5 text-xs leading-relaxed border outline-none" style="background-color: var(--bg-soft); border-color: var(--border-soft); color: var(--text-main);"></textarea>
+      <div class="flex flex-col gap-2">
+        <button type="button" id="share-liff-btn" class="hidden w-full py-3 rounded-2xl font-bold text-sm text-white transition active:scale-95" style="background-color: #06C755;" data-i18n="shareLiffBtn">ส่งเข้าแชท LINE ทันที 💬</button>
+        <button type="button" id="copy-line-confirm" class="w-full py-3 rounded-2xl font-bold text-sm text-white transition active:scale-95" style="background-color: #06C755;" data-i18n="copyNowBtn">คัดลอกข้อความ • Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Entry Modal (Includes Start Time Editing!) -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.55);">
+    <div class="card rounded-3xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base" data-i18n="editModalTitle">แก้ไขรายการ • Edit Feed</h3>
+        <button type="button" id="close-edit-modal" class="w-8 h-8 rounded-full flex items-center justify-center text-muted" style="background-color: var(--bg-soft);">✕</button>
+      </div>
+      <div class="soft-box rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-muted" data-i18n="editTimeLabel">เวลาเริ่มกิน • Start Time:</span>
+        <input type="time" id="edit-time-input" class="px-2.5 py-1.5 rounded-xl text-sm font-bold border outline-none" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);" />
+      </div>
+      <div id="edit-tags-container" class="flex flex-wrap gap-2"></div>
+      <input type="text" id="edit-comment-input" class="w-full px-3.5 py-2.5 rounded-2xl text-sm border outline-none" style="background-color: var(--bg-soft); border-color: var(--border-soft); color: var(--text-main);" />
+      <div class="flex items-center gap-2">
+        <button type="button" id="delete-entry-btn" class="px-4 py-2.5 rounded-2xl text-xs font-bold border text-red-500" style="border-color: var(--border-soft);" data-i18n="deleteBtn">ลบ • Delete</button>
+        <button type="button" id="save-edit-btn" class="accent-btn flex-1 py-2.5 rounded-2xl text-sm font-bold" data-i18n="saveChangesBtn">บันทึก • Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Family Sync & Backup Modal -->
+  <div id="family-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.55);">
+    <div class="card rounded-3xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">👶 โปรไฟล์เบบี๋ &amp; ตั้งค่า • Baby &amp; Sync</h3>
+        <button type="button" id="close-family-modal" class="w-8 h-8 rounded-full flex items-center justify-center text-muted" style="background-color: var(--bg-soft);">✕</button>
+      </div>
+
+      <!-- Baby Profile Card -->
+      <div class="soft-box rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center text-3xl border-2 shrink-0" style="background-color: var(--bg-card); border-color: var(--accent);">
+            <img id="modal-baby-photo" src="" alt="Baby Preview" class="hidden w-full h-full object-cover" />
+            <span id="modal-baby-emoji">👶</span>
+          </div>
+          <div class="flex-1 space-y-1.5">
+            <label class="accent-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+              <span>📷</span>
+              <span>ใส่รูปเบบี๋ • Upload Photo</span>
+              <input type="file" id="baby-photo-input" accept="image/*" class="hidden" />
+            </label>
+            <div>
+              <button type="button" id="remove-baby-photo-btn" class="hidden text-[11px] text-red-500 underline">ลบรูปออก • Remove photo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-muted mb-1">ชื่อเล่นเบบี๋ • Baby Name:</label>
+            <input type="text" id="baby-name-input" class="w-full px-3 py-2 rounded-xl text-sm border outline-none" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);" placeholder="เช่น น้องโมจิ, น้องมีนา..." />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-muted mb-1">วันเกิด (โชว์อายุอัตโนมัติ):</label>
+            <input type="date" id="baby-dob-input" class="w-full px-3 py-2 rounded-xl text-sm border outline-none" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);" />
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1" data-i18n="caregiverLabel">ชื่อคนป้อน (เช่น คุณแม่, คุณพ่อ):</label>
+          <input type="text" id="caregiver-input" class="w-full px-3.5 py-2 rounded-2xl text-sm border outline-none" style="background-color: var(--bg-soft); border-color: var(--border-soft); color: var(--text-main);" placeholder="คุณแม่ / Mom" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1" data-i18n="familyCodeLabel">รหัสห้องครอบครัว • Family Code:</label>
+          <div class="flex gap-2">
+            <input type="text" id="family-code-input" class="flex-1 px-3.5 py-2 rounded-2xl text-sm font-bold uppercase border outline-none" style="background-color: var(--bg-soft); border-color: var(--border-soft); color: var(--text-main);" placeholder="MILKY-1234" />
+            <button type="button" id="save-family-btn" class="accent-btn px-4 py-2 rounded-2xl text-xs font-bold" data-i18n="joinFamilyBtn">เชื่อมต่อห้อง</button>
+          </div>
+          <button type="button" id="copy-invite-btn" class="mt-2 w-full py-2 rounded-xl text-xs font-semibold border" style="background-color: var(--bg-soft); border-color: var(--border-soft);" data-i18n="copyInviteBtn">คัดลอกลิงก์ชวนคนในบ้าน</button>
+        </div>
+
+        <div class="pt-3 border-t space-y-2" style="border-color: var(--border-soft);">
+          <div class="text-xs font-bold text-muted" data-i18n="backupTitle">สำรองข้อมูลในเครื่อง • Local Backup</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="export-json-btn" class="chip-btn py-2 px-3 rounded-xl text-xs font-semibold" data-i18n="exportJsonBtn">ดาวน์โหลด Backup</button>
+            <label class="chip-btn py-2 px-3 rounded-xl text-xs font-semibold text-center cursor-pointer">
+              <span data-i18n="importJsonBtn">กู้คืนจากไฟล์</span>
+              <input type="file" id="import-json-input" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg transition-all duration-300 opacity-0 pointer-events-none translate-y-3" style="background-color: var(--text-main); color: var(--bg-page);"></div>
+
+  <!-- Optional Cloud & LIFF SDKs (Gracefully ignored if offline or unconfigured) -->
+
+  <!-- App Modules -->
+  <script>
+/**
+ * Milky 10/10 Configuration
+ * -----------------------------------------------------------
+ * 1) ใช้งานแบบออฟไลน์ในเครื่อง (Local PWA) ได้ทันทีโดยไม่ต้องตั้งค่าเพิ่ม
+ * 2) หากต้องการซิงค์หลายเครื่องในครอบครัว (Real-time Family Sync):
+ *    - สร้างโปรเจกต์ฟรีที่ https://supabase.com
+ *    - รันไฟล์ supabase/schema.sql ใน SQL Editor
+ *    - นำ Project URL และ anon public key มาวางด้านล่าง
+ * 3) หากต้องการเปิดใน LINE (LINE LIFF) และแชร์เข้าแชท LINE 1 แตะ:
+ *    - สร้าง LIFF App ที่ https://developers.line.biz
+ *    - นำ LIFF ID (เช่น 200xxxxxxx-xxxxxxxx) มาวางด้านล่าง
+ */
+window.MILKY_CONFIG = {
+  SUPABASE_URL: '',
+  SUPABASE_ANON_KEY: '',
+  LINE_LIFF_ID: '',
+  DEFAULT_REMINDER_HOURS: 3
+};
+
+  </script>
+  <script>
+window.MILKY_I18N = {
+  mix: {
+    subtitle: 'บันทึกมื้อนม + น้องสัตว์เลี้ยง',
+    choosePetLabel: 'น้องสัตว์เลี้ยง • Companion:',
+    petKitten: 'โมจิ • Kitten',
+    petBunny: 'พุดดิ้ง • Bunny',
+    petBear: 'ลาเต้ • Bear',
+    lastFedLabel: 'กินนมล่าสุด • Last fed',
+    logFeedTitle: 'บันทึกมื้อนม • Log Feed',
+    bottleTab: 'ขวด • Bottle',
+    breastTab: 'เต้า • Breast',
+    milkTypeLabel: 'ชนิดนม • Milk Type:',
+    milkBreast: 'นมแม่ปั๊ม • Breast Milk',
+    milkFormula: 'นมผง • Formula',
+    adjustAmount: 'ปรับปริมาณ • Fine-tune:',
+    leftSide: 'เต้าซ้าย • Left',
+    rightSide: 'เต้าขวา • Right',
+    lastBadge: 'ล่าสุด',
+    tapToStartSide: 'แตะเริ่ม/สลับข้าง • Tap',
+    breastTimerLabel: 'จับเวลารวม • Total (ล็อกจอได้)',
+    startTimer: 'เริ่ม • Start',
+    pauseTimer: 'พัก • Pause',
+    feedTimeLabel: 'เวลาเริ่มกิน • Start Time:',
+    timeNow: 'ตอนนี้',
+    quickTagsLabel: 'อาการ / โน้ตด่วน • Quick Tags',
+    clearTags: 'ล้าง • Clear',
+    commentPlaceholder: 'พิมพ์โน้ตเพิ่ม (ไม่ใส่ก็ได้) / Optional note...',
+    saveFeedBtn: 'บันทึกมื้อนม • Log Feed (+10 ⭐)',
+    quickDiaperLabel: 'ผ้าอ้อม • Diaper:',
+    wetDiaper: 'ฉี่ • Wet',
+    dirtyDiaper: 'อึ • Dirty',
+    todaySummaryTitle: 'สรุป • Summary',
+    copyLineBtn: 'ส่งเข้า LINE',
+    statTotalMl: 'น้ำนมขวด',
+    statFeeds: 'จำนวนมื้อ',
+    statFeedsSub: 'มื้อ',
+    statSpitup: 'แหวะออก',
+    statSpitupSub: 'ครั้ง',
+    timelineTitle: 'ประวัติมื้อนม • Feed Log',
+    tapToEditHint: 'แตะแก้เวลา/โน้ตได้',
+    tabToday: 'วันนี้ • Today',
+    tabYesterday: 'เมื่อวาน • Yesterday',
+    tabWeek: '7 วัน • 7 Days',
+    lineModalTitle: 'สรุปสำหรับส่ง LINE • LINE Summary',
+    copyNowBtn: 'คัดลอกข้อความ • Copy',
+    shareLiffBtn: 'ส่งเข้าแชท LINE ทันที 💬',
+    editModalTitle: 'แก้ไขรายการ • Edit Feed',
+    editTimeLabel: 'เวลาเริ่มกิน • Start Time:',
+    deleteBtn: 'ลบ • Delete',
+    saveChangesBtn: 'บันทึก • Save',
+    familyModalTitle: 'ซิงค์ครอบครัว & สำรองข้อมูล • Family & Backup',
+    caregiverLabel: 'ชื่อคนป้อน (เช่น คุณแม่, คุณพ่อ):',
+    familyCodeLabel: 'รหัสห้องครอบครัว • Family Code:',
+    joinFamilyBtn: 'เชื่อมต่อห้อง • Join',
+    copyInviteBtn: 'คัดลอกลิงก์ชวนคนในบ้าน',
+    backupTitle: 'สำรองข้อมูลในเครื่อง • Local Backup',
+    exportJsonBtn: 'ดาวน์โหลด Backup (.json)',
+    importJsonBtn: 'กู้คืนจากไฟล์ (.json)',
+    themeDay: 'โหมดกลางวัน',
+    themeNight: 'โหมด 3 AM',
+    statusFull: 'อิ่มสบายท้อง • Happy & full',
+    statusSoon: 'ใกล้ถึงมื้อถัดไป • Next feed soon',
+    statusHungry: 'ครบ 3 ชม. แล้ว • Time to feed!',
+    decorLabel: 'ของแต่งห้อง',
+    toastLogged: 'บันทึกมื้อนมแล้ว! +10 ⭐',
+    toastCopied: 'คัดลอกแล้ว! วางใน LINE ได้เลย 💬',
+    toastDiaper: 'บันทึกผ้าอ้อมแล้ว! +3 ⭐',
+    toastUpdated: 'อัปเดตข้อมูลแล้ว ✨',
+    toastDeleted: 'ลบรายการแล้ว',
+    toastBackupOk: 'กู้คืนข้อมูลเรียบร้อย ✨',
+    toastBackupErr: 'ไฟล์ไม่ถูกต้อง ลองใหม่อีกครั้ง',
+    toastFamilySaved: 'บันทึกข้อมูลครอบครัวแล้ว ✨',
+    bobaUnit: 'แก้วชานม',
+    emptyLog: 'ยังไม่มีรายการในช่วงนี้ ลองกดบันทึกมื้อนมดูนะ!',
+    syncLocal: 'เครื่องนี้ (Local)',
+    syncCloud: 'ซิงค์ครอบครัว ☁️'
+  },
+  th: {
+    subtitle: 'บันทึกมื้อนมทารก + น้องสัตว์เลี้ยง',
+    choosePetLabel: 'น้องสัตว์เลี้ยง:',
+    petKitten: 'น้องโมจิ (แมว)',
+    petBunny: 'น้องพุดดิ้ง (กระต่าย)',
+    petBear: 'น้องลาเต้ (หมี)',
+    lastFedLabel: 'กินนมล่าสุดเมื่อ',
+    logFeedTitle: 'บันทึกมื้อนม',
+    bottleTab: 'ขวดนม',
+    breastTab: 'เข้าเต้า',
+    milkTypeLabel: 'ชนิดนม:',
+    milkBreast: 'นมแม่ปั๊ม',
+    milkFormula: 'นมผง',
+    adjustAmount: 'ปรับปริมาณ:',
+    leftSide: 'เต้าซ้าย',
+    rightSide: 'เต้าขวา',
+    lastBadge: 'ข้างล่าสุด',
+    tapToStartSide: 'แตะเพื่อเริ่ม/สลับข้าง',
+    breastTimerLabel: 'จับเวลารวม (ล็อกจอก็ไม่เพี้ยน)',
+    startTimer: 'เริ่มจับเวลา',
+    pauseTimer: 'พักชั่วคราว',
+    feedTimeLabel: 'เวลาเริ่มกิน:',
+    timeNow: 'ตอนนี้',
+    quickTagsLabel: 'อาการ / โน้ตด่วน (แตะได้เลย)',
+    clearTags: 'ล้างที่เลือก',
+    commentPlaceholder: 'พิมพ์โน้ตเพิ่ม เช่น แหวะตอนจับเรอ (ไม่ใส่ก็ได้)...',
+    saveFeedBtn: 'บันทึกมื้อนม (+10 ⭐)',
+    quickDiaperLabel: 'ผ้าอ้อม:',
+    wetDiaper: 'ฉี่',
+    dirtyDiaper: 'อึ',
+    todaySummaryTitle: 'สรุปรายวัน',
+    copyLineBtn: 'ส่งเข้า LINE',
+    statTotalMl: 'น้ำนมขวดรวม',
+    statFeeds: 'จำนวนมื้อ',
+    statFeedsSub: 'มื้อ',
+    statSpitup: 'แหวะออก',
+    statSpitupSub: 'ครั้ง',
+    timelineTitle: 'ประวัติมื้อนม',
+    tapToEditHint: 'แตะเพื่อแก้เวลา/โน้ต',
+    tabToday: 'วันนี้',
+    tabYesterday: 'เมื่อวาน',
+    tabWeek: '7 วันล่าสุด',
+    lineModalTitle: 'ข้อความสรุปสำหรับ LINE',
+    copyNowBtn: 'คัดลอกวางใน LINE',
+    shareLiffBtn: 'ส่งเข้าแชท LINE ทันที 💬',
+    editModalTitle: 'แก้ไขข้อมูลมื้อนม',
+    editTimeLabel: 'เวลาเริ่มกิน:',
+    deleteBtn: 'ลบรายการ',
+    saveChangesBtn: 'บันทึกการแก้ไข',
+    familyModalTitle: 'ซิงค์คนในบ้าน & สำรองข้อมูล',
+    caregiverLabel: 'ชื่อผู้ป้อน (เช่น คุณแม่, คุณพ่อ):',
+    familyCodeLabel: 'รหัสห้องครอบครัว:',
+    joinFamilyBtn: 'เชื่อมต่อห้อง',
+    copyInviteBtn: 'คัดลอกลิงก์ชวนครอบครัว',
+    backupTitle: 'สำรองข้อมูลในเครื่อง',
+    exportJsonBtn: 'ดาวน์โหลดไฟล์สำรอง (.json)',
+    importJsonBtn: 'กู้คืนจากไฟล์ (.json)',
+    themeDay: 'โหมดกลางวัน',
+    themeNight: 'โหมดตี 3',
+    statusFull: 'อิ่มสบายท้องอยู่เลย',
+    statusSoon: 'ใกล้ถึงรอบนมถัดไปแล้ว',
+    statusHungry: 'ครบ 3 ชม. แล้ว น้องน่าจะหิวแล้วนะ!',
+    decorLabel: 'ของแต่งห้อง',
+    toastLogged: 'บันทึกมื้อนมเรียบร้อย! +10 ⭐',
+    toastCopied: 'คัดลอกแล้ว! เอาไปวางใน LINE ได้เลย 💬',
+    toastDiaper: 'บันทึกผ้าอ้อมแล้ว! +3 ⭐',
+    toastUpdated: 'อัปเดตข้อมูลเรียบร้อย ✨',
+    toastDeleted: 'ลบรายการเรียบร้อย',
+    toastBackupOk: 'กู้คืนข้อมูลสำเร็จ ✨',
+    toastBackupErr: 'ไฟล์สำรองไม่ถูกต้อง',
+    toastFamilySaved: 'บันทึกข้อมูลครอบครัวแล้ว ✨',
+    bobaUnit: 'แก้วชานม',
+    emptyLog: 'ยังไม่มีรายการในช่วงเวลานี้',
+    syncLocal: 'เก็บในเครื่อง',
+    syncCloud: 'ซิงค์ครอบครัว ☁️'
+  },
+  en: {
+    subtitle: 'Newborn Feed Tracker & Cozy Pet',
+    choosePetLabel: 'Companion:',
+    petKitten: 'Mochi (Kitten)',
+    petBunny: 'Pudding (Bunny)',
+    petBear: 'Latte (Bear)',
+    lastFedLabel: 'Last fed',
+    logFeedTitle: 'Log Feed',
+    bottleTab: 'Bottle',
+    breastTab: 'Breast',
+    milkTypeLabel: 'Milk Type:',
+    milkBreast: 'Breast Milk',
+    milkFormula: 'Formula',
+    adjustAmount: 'Fine-tune:',
+    leftSide: 'Left Side',
+    rightSide: 'Right Side',
+    lastBadge: 'Last',
+    tapToStartSide: 'Tap to start / switch',
+    breastTimerLabel: 'Total Timer (lock-screen safe)',
+    startTimer: 'Start',
+    pauseTimer: 'Pause',
+    feedTimeLabel: 'Start Time:',
+    timeNow: 'Now',
+    quickTagsLabel: 'Quick Tags (1-Tap)',
+    clearTags: 'Clear',
+    commentPlaceholder: 'Optional note (e.g., spit up after burping)...',
+    saveFeedBtn: 'Log Feed (+10 ⭐)',
+    quickDiaperLabel: 'Quick Diaper:',
+    wetDiaper: 'Wet',
+    dirtyDiaper: 'Dirty',
+    todaySummaryTitle: 'Summary',
+    copyLineBtn: 'Send to LINE',
+    statTotalMl: 'Bottle Milk',
+    statFeeds: 'Feeds',
+    statFeedsSub: 'total',
+    statSpitup: 'Spit-ups',
+    statSpitupSub: 'times',
+    timelineTitle: 'Feed Log',
+    tapToEditHint: 'Tap to edit time/note',
+    tabToday: 'Today',
+    tabYesterday: 'Yesterday',
+    tabWeek: '7 Days',
+    lineModalTitle: 'LINE Summary',
+    copyNowBtn: 'Copy Text',
+    shareLiffBtn: 'Share to LINE Chat 💬',
+    editModalTitle: 'Edit Feed Entry',
+    editTimeLabel: 'Start Time:',
+    deleteBtn: 'Delete',
+    saveChangesBtn: 'Save Changes',
+    familyModalTitle: 'Family Sync & Backup',
+    caregiverLabel: 'Caregiver Name (e.g., Mom, Dad):',
+    familyCodeLabel: 'Family Room Code:',
+    joinFamilyBtn: 'Join Room',
+    copyInviteBtn: 'Copy Family Invite Link',
+    backupTitle: 'Local Backup',
+    exportJsonBtn: 'Download Backup (.json)',
+    importJsonBtn: 'Restore from Backup (.json)',
+    themeDay: 'Day Mode',
+    themeNight: '3 AM Mode',
+    statusFull: 'Happy & full',
+    statusSoon: 'Next feed coming up soon',
+    statusHungry: '3h passed — baby might be hungry!',
+    decorLabel: 'Nursery items',
+    toastLogged: 'Feed logged! +10 ⭐',
+    toastCopied: 'Copied! Ready to paste in LINE 💬',
+    toastDiaper: 'Diaper logged! +3 ⭐',
+    toastUpdated: 'Entry updated ✨',
+    toastDeleted: 'Entry deleted',
+    toastBackupOk: 'Backup restored ✨',
+    toastBackupErr: 'Invalid backup file',
+    toastFamilySaved: 'Family settings saved ✨',
+    bobaUnit: 'boba teas',
+    emptyLog: 'No feeds logged for this period yet.',
+    syncLocal: 'Local Only',
+    syncCloud: 'Family Sync ☁️'
+  }
+};
+
+window.MILKY_QUICK_TAGS = [
+  { id: 'lot', icon: '🍼', mix: 'กินเยอะ • Drank a lot', th: 'กินเยอะ', en: 'Drank a lot' },
+  { id: 'less', icon: '💧', mix: 'กินน้อย • Drank less', th: 'กินน้อย', en: 'Drank less' },
+  { id: 'spitup', icon: '🫧', mix: 'แหวะออก • Spit up', th: 'แหวะออก', en: 'Spit up' },
+  { id: 'burped', icon: '💨', mix: 'เรอแล้ว • Burped', th: 'เรอแล้ว', en: 'Burped' },
+  { id: 'sleepy', icon: '😴', mix: 'หลับคาขวด/เต้า • Fell asleep', th: 'หลับคาขวด/เต้า', en: 'Fell asleep' },
+  { id: 'fussy', icon: '😣', mix: 'งอแง • Fussy', th: 'งอแง', en: 'Fussy' }
+];
+
+  </script>
+  <script>
+window.MilkyPets = {
+  getSVG: function (pet, mood, isNight) {
+    const cheekColor = isNight ? '#E88B6E' : '#FFA8A8';
+    const lineCol = isNight ? '#3A261C' : '#5A4238';
+
+    let eyesSVG = '';
+    if (mood === 'starry') {
+      eyesSVG = `
+        <text x="58" y="84" font-size="14" text-anchor="middle">⭐</text>
+        <text x="102" y="84" font-size="14" text-anchor="middle">⭐</text>
+      `;
+    } else if (mood === 'sleepy') {
+      eyesSVG = `
+        <path d="M51 80 Q58 86 65 80" fill="none" stroke="${lineCol}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M95 80 Q102 86 109 80" fill="none" stroke="${lineCol}" stroke-width="3" stroke-linecap="round"/>
+      `;
+    } else if (mood === 'happy') {
+      eyesSVG = `
+        <path d="M51 82 Q58 74 65 82" fill="none" stroke="${lineCol}" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M95 82 Q102 74 109 82" fill="none" stroke="${lineCol}" stroke-width="3.2" stroke-linecap="round"/>
+      `;
+    } else if (mood === 'soothe') {
+      eyesSVG = `
+        <circle cx="58" cy="80" r="5" fill="${lineCol}"/>
+        <circle cx="56" cy="78" r="1.8" fill="#FFF"/>
+        <circle cx="102" cy="80" r="5" fill="${lineCol}"/>
+        <circle cx="100" cy="78" r="1.8" fill="#FFF"/>
+        <path d="M68 95 Q80 91 92 95" fill="none" stroke="${lineCol}" stroke-width="2.5" stroke-linecap="round"/>
+      `;
+    } else {
+      eyesSVG = `
+        <g class="pet-eye">
+          <circle cx="58" cy="80" r="5.5" fill="${lineCol}"/>
+          <circle cx="56" cy="78" r="2" fill="#FFF"/>
+          <circle cx="102" cy="80" r="5.5" fill="${lineCol}"/>
+          <circle cx="100" cy="78" r="2" fill="#FFF"/>
+        </g>
+      `;
+    }
+
+    const mouthSVG = mood === 'soothe'
+      ? ''
+      : `<path d="M73 89 Q80 95 87 89" fill="none" stroke="${lineCol}" stroke-width="2.8" stroke-linecap="round"/>`;
+
+    const accessorySVG = mood === 'soothe'
+      ? `<g transform="translate(106, 92)"><rect x="0" y="0" width="24" height="18" rx="6" fill="#FFFFFF" stroke="#BFE2F5" stroke-width="2"/><text x="12" y="13" font-size="11" text-anchor="middle">🫧</text></g>`
+      : (mood === 'happy' || mood === 'starry')
+      ? `<g transform="translate(108, 92) rotate(18)"><rect x="0" y="6" width="16" height="22" rx="6" fill="#FFFDF9" stroke="${lineCol}" stroke-width="2"/><rect x="3" y="2" width="10" height="5" rx="2" fill="#FFD28A" stroke="${lineCol}" stroke-width="1.5"/><circle cx="8" cy="0" r="3" fill="#FFE8B6"/></g>`
+      : '';
+
+    if (pet === 'kitten') {
+      const fur = isNight ? '#EBD3BC' : '#FFFDF9';
+      const earInner = isNight ? '#D99B7E' : '#FFC4C4';
+      const patch = isNight ? '#D4A57A' : '#FAD2A7';
+      return `
+        <svg viewBox="0 0 160 155" class="w-full h-full drop-shadow-sm">
+          <path d="M36 62 L28 24 L64 44 Z" fill="${fur}" stroke="${lineCol}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M39 54 L35 33 L56 44 Z" fill="${earInner}"/>
+          <path d="M124 62 L132 24 L96 44 Z" fill="${fur}" stroke="${lineCol}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M121 54 L125 33 L104 44 Z" fill="${earInner}"/>
+          <ellipse cx="80" cy="88" rx="52" ry="44" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+          <path d="M62 45 Q80 56 98 45 Q80 42 62 45 Z" fill="${patch}"/>
+          <ellipse cx="52" cy="126" rx="13" ry="9" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+          <ellipse cx="108" cy="126" rx="13" ry="9" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+          <path d="M58 112 Q80 128 102 112 Q92 135 80 135 Q68 135 58 112 Z" fill="#FFE0D6" stroke="${lineCol}" stroke-width="2.2"/>
+          <circle cx="80" cy="122" r="3" fill="#F48C72"/>
+          <ellipse cx="43" cy="90" rx="8" ry="5" fill="${cheekColor}" opacity="0.65"/>
+          <ellipse cx="117" cy="90" rx="8" ry="5" fill="${cheekColor}" opacity="0.65"/>
+          <line x1="22" y1="84" x2="36" y2="86" stroke="${lineCol}" stroke-width="2" stroke-linecap="round"/>
+          <line x1="22" y1="93" x2="36" y2="92" stroke="${lineCol}" stroke-width="2" stroke-linecap="round"/>
+          <line x1="124" y1="86" x2="138" y2="84" stroke="${lineCol}" stroke-width="2" stroke-linecap="round"/>
+          <line x1="124" y1="92" x2="138" y2="93" stroke="${lineCol}" stroke-width="2" stroke-linecap="round"/>
+          ${eyesSVG}
+          <polygon points="77,85 83,85 80,88" fill="#F48C72"/>
+          ${mouthSVG}
+          ${accessorySVG}
+        </svg>
+      `;
+    }
+
+    if (pet === 'bunny') {
+      const fur = isNight ? '#F0DFD3' : '#FFF9F5';
+      const earInner = isNight ? '#D99B7E' : '#FFC6D0';
+      return `
+        <svg viewBox="0 0 160 155" class="w-full h-full drop-shadow-sm">
+          <ellipse cx="56" cy="36" rx="13" ry="30" transform="rotate(-10 56 36)" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+          <ellipse cx="56" cy="38" rx="6" ry="20" transform="rotate(-10 56 38)" fill="${earInner}"/>
+          <ellipse cx="104" cy="36" rx="13" ry="30" transform="rotate(10 104 36)" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+          <ellipse cx="104" cy="38" rx="6" ry="20" transform="rotate(10 104 38)" fill="${earInner}"/>
+          <ellipse cx="80" cy="92" rx="50" ry="42" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+          <ellipse cx="52" cy="128" rx="12" ry="8" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+          <ellipse cx="108" cy="128" rx="12" ry="8" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+          <path d="M58 115 Q80 130 102 115 Q92 136 80 136 Q68 136 58 115 Z" fill="#DDF3E4" stroke="${lineCol}" stroke-width="2.2"/>
+          <circle cx="80" cy="125" r="3" fill="#6CBF84"/>
+          <ellipse cx="44" cy="92" rx="8" ry="5" fill="${cheekColor}" opacity="0.7"/>
+          <ellipse cx="116" cy="92" rx="8" ry="5" fill="${cheekColor}" opacity="0.7"/>
+          ${eyesSVG}
+          <ellipse cx="80" cy="86" rx="3.5" ry="2.5" fill="#F48C72"/>
+          ${mouthSVG}
+          ${accessorySVG}
+        </svg>
+      `;
+    }
+
+    const fur = isNight ? '#C89B75' : '#E5BA93';
+    const muzzle = isNight ? '#EFE0CF' : '#FFF4E6';
+    return `
+      <svg viewBox="0 0 160 155" class="w-full h-full drop-shadow-sm">
+        <circle cx="42" cy="52" r="16" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+        <circle cx="42" cy="52" r="8" fill="${muzzle}"/>
+        <circle cx="118" cy="52" r="16" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+        <circle cx="118" cy="52" r="8" fill="${muzzle}"/>
+        <ellipse cx="80" cy="90" rx="51" ry="43" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+        <ellipse cx="80" cy="91" rx="19" ry="13" fill="${muzzle}"/>
+        <ellipse cx="52" cy="127" rx="13" ry="9" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+        <ellipse cx="108" cy="127" rx="13" ry="9" fill="${fur}" stroke="${lineCol}" stroke-width="3"/>
+        <path d="M58 114 Q80 129 102 114 Q92 136 80 136 Q68 136 58 114 Z" fill="#FFF0B8" stroke="${lineCol}" stroke-width="2.2"/>
+        <circle cx="80" cy="124" r="3" fill="#E8A45D"/>
+        <ellipse cx="44" cy="91" rx="8" ry="5" fill="${cheekColor}" opacity="0.6"/>
+        <ellipse cx="116" cy="91" rx="8" ry="5" fill="${cheekColor}" opacity="0.6"/>
+        ${eyesSVG}
+        <ellipse cx="80" cy="86" rx="4.5" ry="3.2" fill="${lineCol}"/>
+        ${mouthSVG}
+        ${accessorySVG}
+      </svg>
+    `;
+  }
+};
+
+  </script>
+  <script>
+/**
+ * Milky Sync & LINE LIFF Bridge
+ * - Automatically connects to Supabase Realtime if SUPABASE_URL + SUPABASE_ANON_KEY are configured.
+ * - Automatically initializes LINE LIFF if LINE_LIFF_ID is configured.
+ * - Gracefully runs in 100% offline/local mode when keys are empty.
+ */
+window.MilkySync = (function () {
+  let sbClient = null;
+  let channel = null;
+  let liffReady = false;
+  let liffProfile = null;
+
+  function isCloudConfigured() {
+    const cfg = window.MILKY_CONFIG || {};
+    return Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase);
+  }
+
+  async function initLiff(onProfile) {
+    const cfg = window.MILKY_CONFIG || {};
+    if (!cfg.LINE_LIFF_ID || typeof window.liff === 'undefined') return false;
+    try {
+      await window.liff.init({ liffId: cfg.LINE_LIFF_ID });
+      liffReady = true;
+      if (window.liff.isLoggedIn()) {
+        liffProfile = await window.liff.getProfile();
+        if (onProfile && liffProfile && liffProfile.displayName) {
+          onProfile(liffProfile);
+        }
+      }
+      return true;
+    } catch (e) {
+      console.warn('LIFF init skipped:', e.message || e);
+      return false;
+    }
+  }
+
+  async function shareToLine(text) {
+    if (liffReady && window.liff && window.liff.isApiAvailable && window.liff.isApiAvailable('shareTargetPicker')) {
+      try {
+        await window.liff.shareTargetPicker([{ type: 'text', text: text }]);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  function initCloud() {
+    if (!isCloudConfigured()) return false;
+    const cfg = window.MILKY_CONFIG;
+    sbClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    return true;
+  }
+
+  async function fetchRoom(familyCode) {
+    if (!sbClient || !familyCode) return null;
+    try {
+      const { data: feeds } = await sbClient
+        .from('feed_logs')
+        .select('*')
+        .eq('family_code', familyCode)
+        .order('start_ts', { ascending: false })
+        .limit(200);
+
+      const { data: diapers } = await sbClient
+        .from('diaper_logs')
+        .select('*')
+        .eq('family_code', familyCode)
+        .order('logged_at', { ascending: false })
+        .limit(200);
+
+      return { feeds: feeds || [], diapers: diapers || [] };
+    } catch (e) {
+      console.warn('Cloud fetch failed:', e.message || e);
+      return null;
+    }
+  }
+
+  async function upsertFeed(familyCode, entry) {
+    if (!sbClient || !familyCode) return;
+    try {
+      await sbClient.from('feed_logs').upsert({
+        id: entry.id,
+        family_code: familyCode,
+        start_ts: entry.timestamp,
+        end_ts: entry.endTimestamp || null,
+        feed_type: entry.type,
+        milk_type: entry.milkType || null,
+        ml: entry.ml || 0,
+        side: entry.side || null,
+        left_sec: entry.leftSec || 0,
+        right_sec: entry.rightSec || 0,
+        duration_min: entry.durationMin || null,
+        tags: entry.tags || [],
+        comment: entry.comment || '',
+        caregiver: entry.caregiver || ''
+      });
+    } catch (e) {
+      console.warn('Cloud upsertFeed failed:', e.message || e);
+    }
+  }
+
+  async function deleteFeed(familyCode, id) {
+    if (!sbClient || !familyCode) return;
+    try {
+      await sbClient.from('feed_logs').delete().eq('family_code', familyCode).eq('id', id);
+    } catch (e) {}
+  }
+
+  async function insertDiaper(familyCode, diaper) {
+    if (!sbClient || !familyCode) return;
+    try {
+      await sbClient.from('diaper_logs').insert({
+        id: diaper.id,
+        family_code: familyCode,
+        diaper_type: diaper.type,
+        logged_at: diaper.timestamp,
+        caregiver: diaper.caregiver || ''
+      });
+    } catch (e) {}
+  }
+
+  function subscribeRoom(familyCode, onChange) {
+    if (!sbClient || !familyCode) return;
+    if (channel) {
+      sbClient.removeChannel(channel);
+      channel = null;
+    }
+    channel = sbClient
+      .channel('milky-room-' + familyCode)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'feed_logs', filter: 'family_code=eq.' + familyCode }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'diaper_logs', filter: 'family_code=eq.' + familyCode }, onChange)
+      .subscribe();
+  }
+
+  return {
+    isCloudConfigured,
+    initCloud,
+    initLiff,
+    isLiffReady: () => liffReady,
+    shareToLine,
+    fetchRoom,
+    upsertFeed,
+    deleteFeed,
+    insertDiaper,
+    subscribeRoom
+  };
+})();
+
+  </script>
+  <script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'milky_v2_state';
+  const I18N = window.MILKY_I18N;
+  const QUICK_TAGS = window.MILKY_QUICK_TAGS;
+
+  function randomFamilyCode() {
+    return 'MILKY-' + Math.floor(1000 + Math.random() * 9000);
+  }
+
+  function isNightHour() {
+    const h = new Date().getHours();
+    return h >= 22 || h < 6;
+  }
+
+  function loadPersisted() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  const saved = loadPersisted();
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlFamily = (urlParams.get('family') || '').trim().toUpperCase();
+
+  const now = Date.now();
+  const defaultLogs = [
+    {
+      id: 'f_seed_1',
+      timestamp: now - 102 * 60 * 1000,
+      type: 'bottle',
+      milkType: 'breast_milk',
+      ml: 90,
+      tags: ['lot', 'burped'],
+      comment: 'กินเกลี้ยงขวดเลย',
+      caregiver: 'คุณแม่'
+    },
+    {
+      id: 'f_seed_2',
+      timestamp: now - 265 * 60 * 1000,
+      endTimestamp: now - 251 * 60 * 1000,
+      type: 'breast',
+      side: 'both',
+      leftSec: 480,
+      rightSec: 360,
+      durationMin: 14,
+      tags: ['spitup'],
+      comment: 'แหวะออกนิดหน่อยตอนจับเรอ',
+      caregiver: 'คุณแม่'
+    },
+    {
+      id: 'f_seed_3',
+      timestamp: now - 430 * 60 * 1000,
+      type: 'bottle',
+      milkType: 'formula',
+      ml: 80,
+      tags: ['sleepy'],
+      comment: '',
+      caregiver: 'คุณพ่อ'
+    }
+  ];
+
+  const state = {
+    lang: (saved && saved.lang) || 'mix',
+    nightMode: saved && typeof saved.nightMode === 'boolean' ? saved.nightMode : isNightHour(),
+    soundOn: (saved && saved.soundOn) || false,
+    pet: (saved && saved.pet) || 'kitten',
+    petMood: 'idle',
+    stars: saved && typeof saved.stars === 'number' ? saved.stars : 35,
+    babyName: (saved && saved.babyName) || '',
+    babyPhoto: (saved && saved.babyPhoto) || '',
+    babyDob: (saved && saved.babyDob) || '',
+    caregiver: (saved && saved.caregiver) || 'คุณแม่',
+    familyCode: urlFamily || (saved && saved.familyCode) || randomFamilyCode(),
+    cloudConnected: false,
+
+    // Logger UI state
+    feedMode: 'breast',
+    milkType: 'breast_milk', // breast_milk | formula
+    ml: 90,
+    timeOffsetMin: 0,
+    customTimeStr: '',
+
+    // Lock-screen-proof Breast Timer (supports switching sides in 1 feed!)
+    activeBreastSide: null, // null | 'left' | 'right'
+    sideStartedAt: null,    // timestamp when current active side resumed
+    sessionStartedAt: null, // timestamp when feed session first began
+    leftAccSec: 0,
+    rightAccSec: 0,
+    timerTickHandle: null,
+
+    selectedTags: [],
+    rangeFilter: 'today', // today | yesterday | week
+    editingId: null,
+    editTags: [],
+
+    logs: saved && Array.isArray(saved.logs) ? saved.logs : defaultLogs,
+    diapers: saved && Array.isArray(saved.diapers) ? saved.diapers : [
+      { id: 'd_seed_1', type: 'wet', timestamp: now - 60 * 60 * 1000, caregiver: 'คุณแม่' },
+      { id: 'd_seed_2', type: 'wet', timestamp: now - 190 * 60 * 1000, caregiver: 'คุณแม่' },
+      { id: 'd_seed_3', type: 'dirty', timestamp: now - 310 * 60 * 1000, caregiver: 'คุณพ่อ' }
+    ]
+  };
+
+  function persistState() {
+    try {
+      const payload = {
+        lang: state.lang,
+        nightMode: state.nightMode,
+        soundOn: state.soundOn,
+        pet: state.pet,
+        stars: state.stars,
+        babyName: state.babyName,
+        babyPhoto: state.babyPhoto,
+        babyDob: state.babyDob,
+        babyName: state.babyName,
+      babyPhoto: state.babyPhoto,
+      babyDob: state.babyDob,
+      caregiver: state.caregiver,
+        familyCode: state.familyCode,
+        logs: state.logs,
+        diapers: state.diapers
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  // ---------- Lock-Screen-Proof Elapsed Calculator ----------
+  function getBreastSeconds() {
+    const runningExtra = state.activeBreastSide && state.sideStartedAt
+      ? Math.max(0, Math.floor((Date.now() - state.sideStartedAt) / 1000))
+      : 0;
+    const left = state.leftAccSec + (state.activeBreastSide === 'left' ? runningExtra : 0);
+    const right = state.rightAccSec + (state.activeBreastSide === 'right' ? runningExtra : 0);
+    return { left, right, total: left + right };
+  }
+
+  function pauseCurrentBreastSide() {
+    if (state.activeBreastSide && state.sideStartedAt) {
+      const extra = Math.max(0, Math.floor((Date.now() - state.sideStartedAt) / 1000));
+      if (state.activeBreastSide === 'left') state.leftAccSec += extra;
+      if (state.activeBreastSide === 'right') state.rightAccSec += extra;
+    }
+    state.activeBreastSide = null;
+    state.sideStartedAt = null;
+    if (state.timerTickHandle) {
+      clearInterval(state.timerTickHandle);
+      state.timerTickHandle = null;
+    }
+  }
+
+  function startBreastSide(side) {
+    if (state.activeBreastSide === side) {
+      pauseCurrentBreastSide();
+      renderFeedControls();
+      return;
+    }
+    pauseCurrentBreastSide();
+    if (!state.sessionStartedAt) {
+      state.sessionStartedAt = Date.now();
+    }
+    state.activeBreastSide = side;
+    state.sideStartedAt = Date.now();
+    state.timerTickHandle = setInterval(updateBreastTimerDOM, 500);
+    renderFeedControls();
+  }
+
+  function resetBreastTimer() {
+    pauseCurrentBreastSide();
+    state.sessionStartedAt = null;
+    state.leftAccSec = 0;
+    state.rightAccSec = 0;
+    renderFeedControls();
+  }
+
+  function updateBreastTimerDOM() {
+    const secs = getBreastSeconds();
+    document.getElementById('left-timer-val').textContent = formatTimer(secs.left);
+    document.getElementById('right-timer-val').textContent = formatTimer(secs.right);
+    document.getElementById('breast-timer-display').textContent = formatTimer(secs.total);
+  }
+
+  // ---------- Helpers ----------
+  function t(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.mix[key] || key;
+  }
+
+  function tagLabel(tagObj) {
+    return tagObj[state.lang] || tagObj.mix;
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
+  function formatDateShort(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString(state.lang === 'en' ? 'en-US' : 'th-TH', { day: 'numeric', month: 'short' });
+  }
+
+  function formatTimer(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function toTimeInputValue(ts) {
+    const d = new Date(ts);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getRangeBounds(range) {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const todayMs = startOfToday.getTime();
+    const dayMs = 24 * 60 * 60 * 1000;
+    if (range === 'today') return { start: todayMs, end: todayMs + dayMs };
+    if (range === 'yesterday') return { start: todayMs - dayMs, end: todayMs };
+    return { start: todayMs - 6 * dayMs, end: todayMs + dayMs };
+  }
+
+  function getFilteredLogs() {
+    const { start, end } = getRangeBounds(state.rangeFilter);
+    return state.logs
+      .filter((l) => l.timestamp >= start && l.timestamp < end)
+      .sort((a, b) => b.timestamp - a.timestamp);
+  }
+
+  function getFilteredDiapers() {
+    const { start, end } = getRangeBounds(state.rangeFilter);
+    return state.diapers.filter((d) => d.timestamp >= start && d.timestamp < end);
+  }
+
+  // ---------- Audio ----------
+  let audioCtx = null;
+  function playChime(type) {
+    if (!state.soundOn) return;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      const baseFreq = type === 'soothe' ? 392 : type === 'pat' ? 523.25 : 587.33;
+      osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, audioCtx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.32);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.34);
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('opacity-0', 'translate-y-3');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => {
+      el.classList.add('opacity-0', 'translate-y-3');
+    }, 2400);
+  }
+
+  function spawnParticles(emojis) {
+    const stage = document.getElementById('pet-stage');
+    emojis.forEach((em, idx) => {
+      setTimeout(() => {
+        const span = document.createElement('span');
+        span.className = 'float-particle';
+        span.textContent = em;
+        span.style.left = (38 + Math.random() * 24) + '%';
+        span.style.bottom = (38 + Math.random() * 20) + '%';
+        stage.appendChild(span);
+        setTimeout(() => span.remove(), 1550);
+      }, idx * 140);
+    });
+  }
+
+  function triggerPetReaction(mood, speechText, particles) {
+    state.petMood = mood;
+    const wrapper = document.getElementById('pet-wrapper');
+    wrapper.classList.remove('pet-idle', 'pet-happy', 'pet-soothe');
+    void wrapper.offsetWidth;
+    if (mood === 'soothe') wrapper.classList.add('pet-soothe');
+    else if (mood === 'happy' || mood === 'starry') wrapper.classList.add('pet-happy');
+    else wrapper.classList.add('pet-idle');
+
+    document.getElementById('pet-speech').textContent = speechText;
+    renderPet();
+    if (particles && particles.length) spawnParticles(particles);
+
+    clearTimeout(wrapper._resetTimer);
+    wrapper._resetTimer = setTimeout(() => {
+      state.petMood = 'idle';
+      wrapper.classList.remove('pet-happy', 'pet-soothe');
+      wrapper.classList.add('pet-idle');
+      renderPet();
+    }, 3800);
+  }
+
+  // ---------- Renderers ----------
+  function calcBabyAgeText(dobStr) {
+    if (!dobStr) return '';
+    const dob = new Date(dobStr + 'T00:00:00');
+    if (isNaN(dob.getTime())) return '';
+    const days = Math.max(0, Math.floor((Date.now() - dob.getTime()) / (24 * 60 * 60 * 1000)));
+    const weeks = Math.floor(days / 7);
+    const remDays = days % 7;
+    if (days < 7) return state.lang === 'en' ? `${days}d old` : `${days} วัน`;
+    if (weeks < 12) {
+      if (state.lang === 'en') return remDays ? `${weeks}w ${remDays}d` : `${weeks}w`;
+      return remDays ? `${weeks} สัปดาห์ ${remDays} วัน` : `${weeks} สัปดาห์`;
+    }
+    const months = Math.floor(days / 30);
+    return state.lang === 'en' ? `${months}m old` : `${months} เดือน`;
+  }
+
+  function renderBabyProfile() {
+    const nameEl = document.getElementById('baby-name-btn');
+    const ageEl = document.getElementById('header-baby-age');
+    const hImg = document.getElementById('header-baby-photo');
+    const hEmoji = document.getElementById('header-baby-emoji');
+    const mImg = document.getElementById('modal-baby-photo');
+    const mEmoji = document.getElementById('modal-baby-emoji');
+    const rmBtn = document.getElementById('remove-baby-photo-btn');
+
+    if (nameEl) nameEl.textContent = state.babyName ? `Milky • ${state.babyName}` : 'Milky';
+    const ageTxt = calcBabyAgeText(state.babyDob);
+    if (ageEl) {
+      if (ageTxt) {
+        ageEl.textContent = ageTxt;
+        ageEl.classList.remove('hidden');
+      } else {
+        ageEl.classList.add('hidden');
+      }
+    }
+    const hasPhoto = Boolean(state.babyPhoto);
+    if (hImg && hEmoji) {
+      hImg.src = hasPhoto ? state.babyPhoto : '';
+      hImg.classList.toggle('hidden', !hasPhoto);
+      hEmoji.classList.toggle('hidden', hasPhoto);
+    }
+    if (mImg && mEmoji) {
+      mImg.src = hasPhoto ? state.babyPhoto : '';
+      mImg.classList.toggle('hidden', !hasPhoto);
+      mEmoji.classList.toggle('hidden', hasPhoto);
+    }
+    if (rmBtn) rmBtn.classList.toggle('hidden', !hasPhoto);
+  }
+
+  function compressBabyPhoto(file, cb) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 200;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        cb(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderTranslations() {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.getElementById('feed-comment').placeholder = t('commentPlaceholder');
+    document.getElementById('theme-icon').textContent = state.nightMode ? '☀️' : '🌙';
+    document.getElementById('theme-label').textContent = state.nightMode ? t('themeDay') : t('themeNight');
+    document.getElementById('sync-status-label').textContent = state.cloudConnected
+      ? `${t('syncCloud')} (${state.familyCode})`
+      : t('syncLocal');
+    renderBabyProfile();
+
+    document.body.classList.toggle('night-mode', state.nightMode);
+    const metaTheme = document.getElementById('meta-theme-color');
+    if (metaTheme) metaTheme.setAttribute('content', state.nightMode ? '#171210' : '#FFF9F2');
+
+    ['mix', 'th', 'en'].forEach((code) => {
+      const btn = document.getElementById('lang-' + code);
+      if (state.lang === code) {
+        btn.style.backgroundColor = 'var(--accent)';
+        btn.style.color = state.nightMode ? '#1B1410' : '#FFFFFF';
+      } else {
+        btn.style.backgroundColor = 'transparent';
+        btn.style.color = 'var(--text-muted)';
+      }
+    });
+
+    document.querySelectorAll('.pet-select-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.pet === state.pet);
+    });
+
+    ['bottle', 'breast'].forEach((m) => {
+      const btn = document.getElementById('mode-' + m);
+      if (state.feedMode === m) {
+        btn.style.backgroundColor = 'var(--bg-card)';
+        btn.style.color = 'var(--text-main)';
+        btn.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
+      } else {
+        btn.style.backgroundColor = 'transparent';
+        btn.style.color = 'var(--text-muted)';
+        btn.style.boxShadow = 'none';
+      }
+    });
+
+    document.querySelectorAll('.range-btn').forEach((btn) => {
+      const active = btn.dataset.range === state.rangeFilter;
+      btn.style.backgroundColor = active ? 'var(--bg-card)' : 'transparent';
+      btn.style.color = active ? 'var(--text-main)' : 'var(--text-muted)';
+      btn.style.boxShadow = active ? '0 2px 6px rgba(0,0,0,0.06)' : 'none';
+    });
+  }
+
+  function renderPet() {
+    document.getElementById('pet-svg-container').innerHTML = window.MilkyPets.getSVG(
+      state.pet,
+      state.petMood,
+      state.nightMode
+    );
+    const level = Math.floor(state.stars / 25) + 1;
+    const xpPercent = ((state.stars % 25) / 25) * 100;
+    document.getElementById('pet-level-badge').textContent = 'Lv. ' + level;
+    document.getElementById('milk-stars').textContent = state.stars;
+    document.getElementById('xp-bar').style.width = xpPercent + '%';
+
+    let unlocked = 0;
+    const setDecor = (id, req) => {
+      const el = document.getElementById(id);
+      if (state.stars >= req) {
+        unlocked++;
+        el.classList.remove('opacity-25', 'opacity-20', 'grayscale');
+        el.classList.add('opacity-100');
+      } else {
+        el.classList.add('opacity-25', 'grayscale');
+        el.classList.remove('opacity-100');
+      }
+    };
+    setDecor('decor-mobile', 10);
+    setDecor('decor-lamp', 25);
+    setDecor('decor-plushie', 45);
+    setDecor('decor-rug', 65);
+    document.getElementById('decor-count').textContent = t('decorLabel') + ' ' + unlocked + '/4';
+  }
+
+  function renderQuickTags() {
+    const container = document.getElementById('quick-tags-container');
+    container.innerHTML = '';
+    QUICK_TAGS.forEach((tag) => {
+      const active = state.selectedTags.includes(tag.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5' + (active ? ' active' : '');
+      btn.innerHTML = `<span>${tag.icon}</span><span>${tagLabel(tag)}</span>`;
+      btn.addEventListener('click', () => {
+        if (state.selectedTags.includes(tag.id)) {
+          state.selectedTags = state.selectedTags.filter((id) => id !== tag.id);
+        } else {
+          state.selectedTags.push(tag.id);
+        }
+        renderQuickTags();
+      });
+      container.appendChild(btn);
+    });
+    document.getElementById('clear-tags-btn').classList.toggle('hidden', state.selectedTags.length === 0);
+  }
+
+  function renderFeedControls() {
+    document.getElementById('bottle-panel').classList.toggle('hidden', state.feedMode !== 'bottle');
+    document.getElementById('breast-panel').classList.toggle('hidden', state.feedMode !== 'breast');
+
+    document.getElementById('milk-breast-btn').classList.toggle('active', state.milkType === 'breast_milk');
+    document.getElementById('milk-formula-btn').classList.toggle('active', state.milkType === 'formula');
+
+    document.getElementById('ml-current').textContent = state.ml + ' ml';
+    document.querySelectorAll('.ml-preset').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.ml) === state.ml);
+    });
+
+    document.querySelectorAll('.time-offset-btn').forEach((btn) => {
+      btn.classList.toggle('active', !state.customTimeStr && Number(btn.dataset.offset) === state.timeOffsetMin);
+    });
+
+    const lastBreast = [...state.logs].sort((a, b) => b.timestamp - a.timestamp).find((l) => l.type === 'breast');
+    const lastSide = lastBreast ? (lastBreast.side === 'right' ? 'right' : 'left') : null;
+    document.getElementById('last-left-badge').classList.toggle('hidden', lastSide !== 'left');
+    document.getElementById('last-right-badge').classList.toggle('hidden', lastSide !== 'right');
+
+    document.getElementById('breast-left').classList.toggle('active', state.activeBreastSide === 'left');
+    document.getElementById('breast-right').classList.toggle('active', state.activeBreastSide === 'right');
+
+    updateBreastTimerDOM();
+
+    const startHintEl = document.getElementById('timer-start-hint');
+    if (state.sessionStartedAt) {
+      const prefix = state.lang === 'en' ? 'Started at ' : state.lang === 'th' ? 'เริ่มตอน ' : 'เริ่ม • Started ';
+      startHintEl.textContent = prefix + formatTime(state.sessionStartedAt);
+      startHintEl.classList.remove('hidden');
+    } else {
+      startHintEl.classList.add('hidden');
+    }
+
+    document.getElementById('timer-toggle-btn').innerHTML = state.activeBreastSide
+      ? `⏸ <span>${t('pauseTimer')}</span>`
+      : `▶ <span>${t('startTimer')}</span>`;
+  }
+
+  function renderElapsedAndStats() {
+    const allSorted = [...state.logs].sort((a, b) => b.timestamp - a.timestamp);
+    const reminderMin = ((window.MILKY_CONFIG && window.MILKY_CONFIG.DEFAULT_REMINDER_HOURS) || 3) * 60;
+
+    if (allSorted.length > 0) {
+      const diffMin = Math.max(0, Math.floor((Date.now() - allSorted[0].timestamp) / 60000));
+      const hrs = Math.floor(diffMin / 60);
+      const mins = diffMin % 60;
+      document.getElementById('elapsed-display').textContent = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+
+      const hintEl = document.getElementById('next-feed-hint');
+      if (diffMin < reminderMin - 45) hintEl.textContent = t('statusFull');
+      else if (diffMin < reminderMin) hintEl.textContent = t('statusSoon');
+      else hintEl.textContent = t('statusHungry');
+    } else {
+      document.getElementById('elapsed-display').textContent = '--';
+      document.getElementById('next-feed-hint').textContent = t('statusSoon');
+    }
+
+    const filtered = getFilteredLogs();
+    const filteredDiapers = getFilteredDiapers();
+
+    const totalMl = filtered.reduce((sum, l) => sum + (l.type === 'bottle' ? (l.ml || 0) : 0), 0);
+    const spitupCount = filtered.filter((l) => l.tags && l.tags.includes('spitup')).length;
+    const bobaEq = (totalMl / 300).toFixed(1);
+
+    document.getElementById('stat-ml').textContent = totalMl + ' ml';
+    document.getElementById('stat-boba').textContent = `≈ ${bobaEq} ${t('bobaUnit')}`;
+    document.getElementById('stat-feeds').textContent = filtered.length;
+    document.getElementById('stat-spitup').textContent = spitupCount;
+
+    // Today's diapers on quick strip
+    const todayBounds = getRangeBounds('today');
+    const todayDiapers = state.diapers.filter((d) => d.timestamp >= todayBounds.start && d.timestamp < todayBounds.end);
+    document.getElementById('wet-count-badge').textContent = todayDiapers.filter((d) => d.type === 'wet').length;
+    document.getElementById('dirty-count-badge').textContent = todayDiapers.filter((d) => d.type === 'dirty').length;
+    return { filtered, filteredDiapers };
+  }
+
+  function formatFeedTitle(entry) {
+    if (entry.type === 'bottle') {
+      const mLabel = entry.milkType === 'formula'
+        ? (state.lang === 'en' ? 'Formula' : 'นมผง')
+        : (state.lang === 'en' ? 'Breast Milk' : 'นมแม่ปั๊ม');
+      return `${entry.ml} ml • ${mLabel}`;
+    }
+    if (entry.side === 'both' || (entry.leftSec > 0 && entry.rightSec > 0)) {
+      const lm = Math.max(1, Math.round((entry.leftSec || 0) / 60));
+      const rm = Math.max(1, Math.round((entry.rightSec || 0) / 60));
+      return state.lang === 'en' ? `L ${lm}m + R ${rm}m` : `ซ้าย ${lm}น. + ขวา ${rm}น.`;
+    }
+    const sideTxt = entry.side === 'right' ? t('rightSide') : t('leftSide');
+    return `${sideTxt} (${entry.durationMin || 1}m)`;
+  }
+
+  function renderTimeline() {
+    const list = document.getElementById('timeline-list');
+    list.innerHTML = '';
+    const filtered = getFilteredLogs();
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="text-center text-xs text-muted py-8">${t('emptyLog')}</div>`;
+      return;
+    }
+
+    filtered.forEach((entry) => {
+      const item = document.createElement('div');
+      item.className = 'soft-box rounded-2xl p-3 cursor-pointer transition hover:opacity-95';
+      const icon = entry.type === 'bottle' ? (entry.milkType === 'formula' ? '🥛' : '🍼') : '🤱';
+      const mainText = formatFeedTitle(entry);
+      const timeStr = entry.endTimestamp
+        ? `${formatTime(entry.timestamp)} – ${formatTime(entry.endTimestamp)}`
+        : formatTime(entry.timestamp);
+      const datePrefix = state.rangeFilter === 'week' ? `${formatDateShort(entry.timestamp)} • ` : '';
+
+      const tagsHtml = (entry.tags || []).map((tid) => {
+        const tagObj = QUICK_TAGS.find((x) => x.id === tid);
+        if (!tagObj) return '';
+        const isSpit = tid === 'spitup';
+        const style = isSpit
+          ? 'background-color: #FFE4E6; color: #BE123C;'
+          : 'background-color: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-soft);';
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium" style="${style}">${tagObj.icon} ${tagLabel(tagObj)}</span>`;
+      }).join('');
+
+      const caregiverHtml = entry.caregiver
+        ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md opacity-75" style="background-color: var(--bg-card);">${escapeHtml(entry.caregiver)}</span>`
+        : '';
+
+      const commentHtml = entry.comment
+        ? `<div class="text-xs text-muted mt-1.5 italic">"${escapeHtml(entry.comment)}"</div>`
+        : '';
+
+      item.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-base">${icon}</span>
+            <span class="font-bold text-sm">${mainText}</span>
+            ${caregiverHtml}
+          </div>
+          <span class="text-xs font-semibold text-muted tabular-nums shrink-0">${datePrefix}${timeStr}</span>
+        </div>
+        ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mt-2">${tagsHtml}</div>` : ''}
+        ${commentHtml}
+      `;
+      item.addEventListener('click', () => openEditModal(entry.id));
+      list.appendChild(item);
+    });
+  }
+
+  function buildLineSummaryText() {
+    const filtered = getFilteredLogs().slice().reverse();
+    const filteredDiapers = getFilteredDiapers();
+    const rangeLabel = state.rangeFilter === 'today' ? 'วันนี้' : state.rangeFilter === 'yesterday' ? 'เมื่อวาน' : '7 วันล่าสุด';
+    const totalMl = filtered.reduce((s, l) => s + (l.type === 'bottle' ? (l.ml || 0) : 0), 0);
+    const spitCount = filtered.filter((l) => l.tags && l.tags.includes('spitup')).length;
+    const wetCount = filteredDiapers.filter((d) => d.type === 'wet').length;
+    const dirtyCount = filteredDiapers.filter((d) => d.type === 'dirty').length;
+
+    const lines = [
+      `🍼 ${state.babyName ? 'บันทึกมื้อนม ' + state.babyName : 'Milky Log'} (${rangeLabel})`,
+      `น้ำนมขวดรวม: ${totalMl} ml | ทั้งหมด ${filtered.length} มื้อ | แหวะออก: ${spitCount} ครั้ง`,
+      `ผ้าอ้อม: ฉี่ ${wetCount} / อึ ${dirtyCount}`,
+      ``
+    ];
+    filtered.forEach((l) => {
+      const timeRange = l.endTimestamp ? `${formatTime(l.timestamp)}–${formatTime(l.endTimestamp)}` : formatTime(l.timestamp);
+      const dateTag = state.rangeFilter === 'week' ? `${formatDateShort(l.timestamp)} ` : '';
+      let detail = '';
+      if (l.type === 'bottle') {
+        detail = `${l.milkType === 'formula' ? 'นมผง' : 'นมแม่ปั๊ม'} ${l.ml} ml`;
+      } else if (l.side === 'both' || (l.leftSec > 0 && l.rightSec > 0)) {
+        detail = `เข้าเต้า ซ้าย ${Math.max(1, Math.round((l.leftSec || 0) / 60))}น. + ขวา ${Math.max(1, Math.round((l.rightSec || 0) / 60))}น.`;
+      } else {
+        detail = `เต้า${l.side === 'right' ? 'ขวา' : 'ซ้าย'} ${l.durationMin || 1} นาที`;
+      }
+      const tags = (l.tags || []).map((tid) => {
+        const obj = QUICK_TAGS.find((x) => x.id === tid);
+        return obj ? obj.th : '';
+      }).filter(Boolean).join(', ');
+      const extra = [tags, l.comment].filter(Boolean).join(' — ');
+      const by = l.caregiver ? ` (${l.caregiver})` : '';
+      lines.push(`• ${dateTag}${timeRange} | ${detail}${by}${extra ? ' | ' + extra : ''}`);
+    });
+    return lines.join('\n');
+  }
+
+  // ---------- Modals ----------
+  function openEditModal(id) {
+    const entry = state.logs.find((l) => l.id === id);
+    if (!entry) return;
+    state.editingId = id;
+    state.editTags = [...(entry.tags || [])];
+    document.getElementById('edit-time-input').value = toTimeInputValue(entry.timestamp);
+    document.getElementById('edit-comment-input').value = entry.comment || '';
+    renderEditTags();
+    const modal = document.getElementById('edit-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function renderEditTags() {
+    const box = document.getElementById('edit-tags-container');
+    box.innerHTML = '';
+    QUICK_TAGS.forEach((tag) => {
+      const active = state.editTags.includes(tag.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5' + (active ? ' active' : '');
+      btn.innerHTML = `<span>${tag.icon}</span><span>${tagLabel(tag)}</span>`;
+      btn.addEventListener('click', () => {
+        if (state.editTags.includes(tag.id)) state.editTags = state.editTags.filter((x) => x !== tag.id);
+        else state.editTags.push(tag.id);
+        renderEditTags();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function closeModal(id) {
+    const modal = document.getElementById(id);
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function renderAll() {
+    renderTranslations();
+    renderPet();
+    renderQuickTags();
+    renderFeedControls();
+    renderElapsedAndStats();
+    renderTimeline();
+  }
+
+  // ---------- Cloud Sync Pull ----------
+  async function pullFromCloud() {
+    if (!state.cloudConnected || !state.familyCode) return;
+    const data = await window.MilkySync.fetchRoom(state.familyCode);
+    if (!data) return;
+    if (data.feeds.length > 0) {
+      state.logs = data.feeds.map((row) => ({
+        id: row.id,
+        timestamp: Number(row.start_ts),
+        endTimestamp: row.end_ts ? Number(row.end_ts) : undefined,
+        type: row.feed_type,
+        milkType: row.milk_type || 'breast_milk',
+        ml: row.ml || 0,
+        side: row.side || undefined,
+        leftSec: row.left_sec || 0,
+        rightSec: row.right_sec || 0,
+        durationMin: row.duration_min || undefined,
+        tags: Array.isArray(row.tags) ? row.tags : [],
+        comment: row.comment || '',
+        caregiver: row.caregiver || ''
+      }));
+    }
+    if (data.diapers.length > 0) {
+      state.diapers = data.diapers.map((row) => ({
+        id: row.id,
+        type: row.diaper_type,
+        timestamp: Number(row.logged_at),
+        caregiver: row.caregiver || ''
+      }));
+    }
+    persistState();
+    renderAll();
+  }
+
+  // ---------- Events ----------
+  ['mix', 'th', 'en'].forEach((code) => {
+    document.getElementById('lang-' + code).addEventListener('click', () => {
+      state.lang = code;
+      persistState();
+      renderAll();
+    });
+  });
+
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    state.nightMode = !state.nightMode;
+    persistState();
+    renderAll();
+  });
+
+  document.getElementById('sound-toggle').addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    document.getElementById('sound-toggle').textContent = state.soundOn ? '🔔' : '🔇';
+    persistState();
+    if (state.soundOn) playChime('pat');
+  });
+
+  document.querySelectorAll('.pet-select-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.pet = btn.dataset.pet;
+      persistState();
+      playChime('pat');
+      const greetings = {
+        kitten: state.lang === 'en' ? 'Meow~ Ready for milk!' : 'เหมียว~ พร้อมกินนมแล้ว!',
+        bunny: state.lang === 'en' ? 'Hop hop~ Milk time!' : 'กระต่ายน้อยพร้อมแล้ว!',
+        bear: state.lang === 'en' ? 'Cozy bear hugs~' : 'น้องลาเต้พร้อมลุย!'
+      };
+      triggerPetReaction('happy', greetings[state.pet], ['✨', '💛']);
+      renderTranslations();
+    });
+  });
+
+  document.getElementById('pet-wrapper').addEventListener('click', () => {
+    playChime('pat');
+    const msg = state.lang === 'en' ? 'Hehe, thanks for the pats!' : 'งื้อ~ ขอบคุณที่ลูบหัวนะ 💛';
+    triggerPetReaction('happy', msg, ['💛', '✨']);
+  });
+
+  document.getElementById('mode-bottle').addEventListener('click', () => {
+    state.feedMode = 'bottle';
+    renderAll();
+  });
+
+  document.getElementById('mode-breast').addEventListener('click', () => {
+    state.feedMode = 'breast';
+    renderAll();
+  });
+
+  document.getElementById('milk-breast-btn').addEventListener('click', () => {
+    state.milkType = 'breast_milk';
+    renderFeedControls();
+  });
+
+  document.getElementById('milk-formula-btn').addEventListener('click', () => {
+    state.milkType = 'formula';
+    renderFeedControls();
+  });
+
+  document.querySelectorAll('.ml-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.ml = Number(btn.dataset.ml);
+      renderFeedControls();
+    });
+  });
+
+  document.getElementById('ml-minus').addEventListener('click', () => {
+    state.ml = Math.max(10, state.ml - 10);
+    renderFeedControls();
+  });
+
+  document.getElementById('ml-plus').addEventListener('click', () => {
+    state.ml = Math.min(300, state.ml + 10);
+    renderFeedControls();
+  });
+
+  document.querySelectorAll('.time-offset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.timeOffsetMin = Number(btn.dataset.offset);
+      state.customTimeStr = '';
+      document.getElementById('custom-feed-time').value = '';
+      renderFeedControls();
+    });
+  });
+
+  document.getElementById('custom-feed-time').addEventListener('change', (e) => {
+    state.customTimeStr = e.target.value;
+    renderFeedControls();
+  });
+
+  // Breast side tap = start/switch/pause
+  document.getElementById('breast-left').addEventListener('click', () => startBreastSide('left'));
+  document.getElementById('breast-right').addEventListener('click', () => startBreastSide('right'));
+
+  document.getElementById('timer-toggle-btn').addEventListener('click', () => {
+    if (state.activeBreastSide) {
+      pauseCurrentBreastSide();
+      renderFeedControls();
+    } else {
+      const lastBreast = [...state.logs].sort((a, b) => b.timestamp - a.timestamp).find((l) => l.type === 'breast');
+      const nextSide = lastBreast && lastBreast.side === 'left' ? 'right' : 'left';
+      startBreastSide(nextSide);
+    }
+  });
+
+  document.getElementById('timer-reset-btn').addEventListener('click', resetBreastTimer);
+
+  document.getElementById('clear-tags-btn').addEventListener('click', () => {
+    state.selectedTags = [];
+    renderQuickTags();
+  });
+
+  // Save Feed
+  document.getElementById('save-feed-btn').addEventListener('click', () => {
+    const secs = getBreastSeconds();
+    pauseCurrentBreastSide();
+
+    const comment = document.getElementById('feed-comment').value.trim();
+    const tags = [...state.selectedTags];
+    const savedAt = Date.now();
+
+    let startTs = savedAt;
+    let endTs = undefined;
+    let sideVal = undefined;
+    let durMin = undefined;
+
+    if (state.feedMode === 'bottle') {
+      if (state.customTimeStr) {
+        const [hh, mm] = state.customTimeStr.split(':').map(Number);
+        const d = new Date();
+        d.setHours(hh, mm, 0, 0);
+        if (d.getTime() > savedAt + 60000) d.setDate(d.getDate() - 1);
+        startTs = d.getTime();
+      } else {
+        startTs = savedAt - state.timeOffsetMin * 60 * 1000;
+      }
+      state.timeOffsetMin = 0;
+      state.customTimeStr = '';
+      document.getElementById('custom-feed-time').value = '';
+    } else {
+      startTs = state.sessionStartedAt || (savedAt - secs.total * 1000);
+      endTs = savedAt;
+      durMin = Math.max(1, Math.round(secs.total / 60));
+      if (secs.left > 0 && secs.right > 0) sideVal = 'both';
+      else if (secs.right > 0) sideVal = 'right';
+      else sideVal = 'left';
+      state.sessionStartedAt = null;
+      state.leftAccSec = 0;
+      state.rightAccSec = 0;
+    }
+
+    const newEntry = {
+      id: 'f_' + savedAt + '_' + Math.floor(Math.random() * 1000),
+      timestamp: startTs,
+      endTimestamp: endTs,
+      type: state.feedMode,
+      milkType: state.feedMode === 'bottle' ? state.milkType : undefined,
+      ml: state.feedMode === 'bottle' ? state.ml : 0,
+      side: sideVal,
+      leftSec: state.feedMode === 'breast' ? secs.left : 0,
+      rightSec: state.feedMode === 'breast' ? secs.right : 0,
+      durationMin: durMin,
+      tags,
+      comment,
+      caregiver: state.caregiver
+    };
+
+    state.logs.unshift(newEntry);
+    state.stars += tags.includes('lot') ? 15 : 10;
+    state.selectedTags = [];
+    document.getElementById('feed-comment').value = '';
+
+    persistState();
+    if (state.cloudConnected) window.MilkySync.upsertFeed(state.familyCode, newEntry);
+
+    if (tags.includes('spitup')) {
+      playChime('soothe');
+      triggerPetReaction('soothe', state.lang === 'en' ? 'Gentle pats~ Let\'s wipe up!' : 'โอ๋ๆ ลูบหลังเช็ดปากให้นะ 🫧', ['🫧', '🤍', '✨']);
+    } else if (tags.includes('lot')) {
+      playChime('feed');
+      triggerPetReaction('starry', state.lang === 'en' ? 'Drank a lot! Bonus +15 ⭐!' : 'เก่งมาก กินเยอะเลย! โบนัส +15 ⭐!', ['⭐', '🍼', '💛']);
+    } else if (tags.includes('sleepy')) {
+      playChime('soothe');
+      triggerPetReaction('sleepy', state.lang === 'en' ? 'Sweet milky dreams Zzz' : 'จุ๊ๆ หลับปุ๋ยเลย ฝันดีนะ Zzz', ['💤', '🌙']);
+    } else {
+      playChime('feed');
+      triggerPetReaction('happy', state.lang === 'en' ? 'Yummy milk! Thank you!' : 'อ้ำๆ อร่อยจัง ขอบคุณนะ! 🍼', ['🍼', '⭐', '💛']);
+    }
+
+    showToast(t('toastLogged'));
+    renderAll();
+  });
+
+  // Quick Diaper
+  function logDiaper(type) {
+    const item = {
+      id: 'd_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      type,
+      timestamp: Date.now(),
+      caregiver: state.caregiver
+    };
+    state.diapers.unshift(item);
+    state.stars += 3;
+    persistState();
+    if (state.cloudConnected) window.MilkySync.insertDiaper(state.familyCode, item);
+    playChime('pat');
+    showToast(t('toastDiaper'));
+    renderPet();
+    renderElapsedAndStats();
+  }
+
+  document.getElementById('log-wet-btn').addEventListener('click', () => logDiaper('wet'));
+  document.getElementById('log-dirty-btn').addEventListener('click', () => logDiaper('dirty'));
+
+  // Multi-Day Range Tabs
+  document.querySelectorAll('.range-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.rangeFilter = btn.dataset.range;
+      renderAll();
+    });
+  });
+
+  // LINE Modal
+  document.getElementById('open-line-modal').addEventListener('click', () => {
+    document.getElementById('line-export-text').value = buildLineSummaryText();
+    const liffBtn = document.getElementById('share-liff-btn');
+    liffBtn.classList.toggle('hidden', !window.MilkySync.isLiffReady());
+    const modal = document.getElementById('line-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  });
+
+  document.getElementById('close-line-modal').addEventListener('click', () => closeModal('line-modal'));
+
+  document.getElementById('share-liff-btn').addEventListener('click', async () => {
+    const text = document.getElementById('line-export-text').value;
+    const shared = await window.MilkySync.shareToLine(text);
+    if (shared) {
+      closeModal('line-modal');
+      showToast(t('toastCopied'));
+    }
+  });
+
+  document.getElementById('copy-line-confirm').addEventListener('click', () => {
+    const textEl = document.getElementById('line-export-text');
+    const text = textEl.value;
+    const done = () => {
+      showToast(t('toastCopied'));
+      closeModal('line-modal');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {
+        textEl.select();
+        document.execCommand('copy');
+        done();
+      });
+    } else {
+      textEl.select();
+      document.execCommand('copy');
+      done();
+    }
+  });
+
+  // Edit Modal
+  document.getElementById('close-edit-modal').addEventListener('click', () => closeModal('edit-modal'));
+
+  document.getElementById('save-edit-btn').addEventListener('click', () => {
+    const entry = state.logs.find((l) => l.id === state.editingId);
+    if (entry) {
+      const timeVal = document.getElementById('edit-time-input').value;
+      if (timeVal) {
+        const [hh, mm] = timeVal.split(':').map(Number);
+        const orig = new Date(entry.timestamp);
+        const diff = entry.endTimestamp ? (entry.endTimestamp - entry.timestamp) : 0;
+        orig.setHours(hh, mm, 0, 0);
+        entry.timestamp = orig.getTime();
+        if (entry.endTimestamp) entry.endTimestamp = entry.timestamp + diff;
+      }
+      entry.tags = [...state.editTags];
+      entry.comment = document.getElementById('edit-comment-input').value.trim();
+      persistState();
+      if (state.cloudConnected) window.MilkySync.upsertFeed(state.familyCode, entry);
+    }
+    closeModal('edit-modal');
+    showToast(t('toastUpdated'));
+    renderAll();
+  });
+
+  document.getElementById('delete-entry-btn').addEventListener('click', () => {
+    const delId = state.editingId;
+    state.logs = state.logs.filter((l) => l.id !== delId);
+    persistState();
+    if (state.cloudConnected) window.MilkySync.deleteFeed(state.familyCode, delId);
+    closeModal('edit-modal');
+    showToast(t('toastDeleted'));
+    renderAll();
+  });
+
+  // Family & Backup Modal
+  function openProfileModal() {
+    document.getElementById('baby-name-input').value = state.babyName || '';
+    document.getElementById('baby-dob-input').value = state.babyDob || '';
+    document.getElementById('caregiver-input').value = state.caregiver;
+    document.getElementById('family-code-input').value = state.familyCode;
+    renderBabyProfile();
+    const modal = document.getElementById('family-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  document.getElementById('open-family-modal').addEventListener('click', openProfileModal);
+  document.getElementById('baby-avatar-btn').addEventListener('click', openProfileModal);
+  document.getElementById('baby-name-btn').addEventListener('click', openProfileModal);
+
+  document.getElementById('baby-photo-input').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressBabyPhoto(file, (dataUrl) => {
+      state.babyPhoto = dataUrl;
+      persistState();
+      renderBabyProfile();
+      showToast(state.lang === 'en' ? 'Baby photo updated! 📷' : 'อัปเดตรูปเบบี๋แล้ว 📷💛');
+    });
+    e.target.value = '';
+  });
+
+  document.getElementById('remove-baby-photo-btn').addEventListener('click', () => {
+    state.babyPhoto = '';
+    persistState();
+    renderBabyProfile();
+  });
+
+  document.getElementById('close-family-modal').addEventListener('click', () => closeModal('family-modal'));
+
+  document.getElementById('save-family-btn').addEventListener('click', async () => {
+    state.babyName = document.getElementById('baby-name-input').value.trim();
+    state.babyDob = document.getElementById('baby-dob-input').value;
+    state.caregiver = document.getElementById('caregiver-input').value.trim() || 'คุณแม่';
+    state.familyCode = document.getElementById('family-code-input').value.trim().toUpperCase() || randomFamilyCode();
+    persistState();
+    if (state.cloudConnected) {
+      window.MilkySync.subscribeRoom(state.familyCode, pullFromCloud);
+      await pullFromCloud();
+    }
+    closeModal('family-modal');
+    showToast(t('toastFamilySaved'));
+    renderAll();
+  });
+
+  document.getElementById('copy-invite-btn').addEventListener('click', () => {
+    const code = document.getElementById('family-code-input').value.trim().toUpperCase() || state.familyCode;
+    const base = window.location.href.split('?')[0];
+    const inviteUrl = `${base}?family=${encodeURIComponent(code)}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(inviteUrl).then(() => showToast(t('toastCopied'))).catch(() => showToast(inviteUrl));
+    } else {
+      showToast(inviteUrl);
+    }
+  });
+
+  document.getElementById('export-json-btn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({
+      exportedAt: new Date().toISOString(),
+      caregiver: state.caregiver,
+      familyCode: state.familyCode,
+      stars: state.stars,
+      pet: state.pet,
+      logs: state.logs,
+      diapers: state.diapers
+    }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `milky-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.getElementById('import-json-input').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed.logs)) throw new Error('Invalid');
+        state.logs = parsed.logs;
+        if (Array.isArray(parsed.diapers)) state.diapers = parsed.diapers;
+        if (typeof parsed.stars === 'number') state.stars = parsed.stars;
+        if (parsed.pet) state.pet = parsed.pet;
+        if (typeof parsed.babyName === 'string') state.babyName = parsed.babyName;
+        if (typeof parsed.babyPhoto === 'string') state.babyPhoto = parsed.babyPhoto;
+        if (typeof parsed.babyDob === 'string') state.babyDob = parsed.babyDob;
+        persistState();
+        renderAll();
+        closeModal('family-modal');
+        showToast(t('toastBackupOk'));
+      } catch (err) {
+        showToast(t('toastBackupErr'));
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // Visibility change -> immediately refresh lock-screen-proof timer
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      updateBreastTimerDOM();
+      renderElapsedAndStats();
+    }
+  });
+
+  setInterval(renderElapsedAndStats, 30000);
+
+  // Register Service Worker when served over HTTPS/localhost
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // Init Sound Icon & UI
+  document.getElementById('sound-toggle').textContent = state.soundOn ? '🔔' : '🔇';
+  renderAll();
+
+  // Init Optional Cloud Sync & LINE LIFF
+  window.addEventListener('load', async () => {
+    if (window.MilkySync && window.MilkySync.initCloud()) {
+      state.cloudConnected = true;
+      window.MilkySync.subscribeRoom(state.familyCode, pullFromCloud);
+      await pullFromCloud();
+      renderTranslations();
+    }
+    if (window.MilkySync) {
+      await window.MilkySync.initLiff((profile) => {
+        if (profile && profile.displayName) {
+          state.caregiver = profile.displayName;
+          persistState();
+        }
+      });
+    }
+  });
+})();
+
+  </script>
+</body>
+</html>
