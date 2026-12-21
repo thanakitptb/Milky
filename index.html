@@ -33,7 +33,7 @@
   --shadow-card: 0 10px 28px -10px rgba(140, 88, 60, 0.14);
 }
 
-body.night-mode {
+html.night-mode, body.night-mode {
   --bg-page: #171210;
   --bg-card: #241C18;
   --bg-soft: #2E231D;
@@ -55,6 +55,11 @@ body.night-mode {
   -webkit-tap-highlight-color: transparent;
 }
 
+html {
+  background-color: var(--bg-page);
+  transition: background-color 0.35s ease;
+}
+
 body {
   margin: 0;
   font-family: 'Fredoka', 'Mali', 'Itim', cursive, sans-serif;
@@ -67,6 +72,9 @@ body {
 
 button, input, textarea, select {
   font-family: 'Fredoka', 'Mali', 'Itim', cursive, sans-serif;
+}
+input, textarea, select {
+  font-size: 16px;
 }
 
 .card {
@@ -200,22 +208,6 @@ body.night-mode .accent-btn { color: #1B1410; }
     <!-- LEFT COLUMN -->
     <section class="lg:col-span-7 space-y-4">
 
-      <!-- Companion Selector Strip -->
-      <div class="card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-muted" data-i18n="choosePetLabel">น้องสัตว์เลี้ยง • Companion:</span>
-        <div class="flex items-center gap-1.5">
-          <button type="button" data-pet="kitten" class="pet-select-btn chip-btn px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
-            <span>🐱</span><span data-i18n="petKitten">โมจิ • Kitten</span>
-          </button>
-          <button type="button" data-pet="bunny" class="pet-select-btn chip-btn px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
-            <span>🐰</span><span data-i18n="petBunny">พุดดิ้ง • Bunny</span>
-          </button>
-          <button type="button" data-pet="bear" class="pet-select-btn chip-btn px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
-            <span>🐻</span><span data-i18n="petBear">ลาเต้ • Bear</span>
-          </button>
-        </div>
-      </div>
-
       <!-- Cozy Nursery Stage & Live Timer -->
       <div class="nursery-stage rounded-3xl p-4 sm:p-5 shadow-sm">
         <div class="flex items-start justify-between gap-3 relative z-10">
@@ -249,10 +241,6 @@ body.night-mode .accent-btn { color: #1B1410; }
             🧸
           </div>
           <div id="decor-rug" class="absolute bottom-1 w-44 h-6 rounded-full transition-all duration-500 opacity-20" style="background-color: var(--accent-soft); border: 2px dashed var(--accent);"></div>
-
-          <div id="pet-speech" class="relative z-10 mb-1 px-3.5 py-1.5 rounded-2xl text-xs font-medium shadow-sm border transition-all duration-300" style="background-color: var(--bg-card); border-color: var(--border-soft);">
-            รอป้อนนมอยู่นะ~ • Ready for milk!
-          </div>
 
           <div id="pet-wrapper" class="relative z-10 pet-idle cursor-pointer" title="Tap to pat!">
             <div id="pet-svg-container" class="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center"></div>
@@ -345,6 +333,17 @@ body.night-mode .accent-btn { color: #1B1410; }
               <button type="button" id="timer-reset-btn" class="px-3 py-2 rounded-xl text-xs font-semibold text-muted border" style="background-color: var(--bg-card); border-color: var(--border-soft);">↺</button>
             </div>
           </div>
+
+          <!-- Quick Manual Duration & Backdate Time (if forgot to press Start) -->
+          <div class="soft-box rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-medium text-muted">ลืมจับเวลา • Quick log:</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-bmin="10" class="breast-quick-min chip-btn px-2.5 py-1 rounded-lg text-xs font-semibold">+10m</button>
+              <button type="button" data-bmin="15" class="breast-quick-min chip-btn px-2.5 py-1 rounded-lg text-xs font-semibold">+15m</button>
+              <button type="button" data-bmin="20" class="breast-quick-min chip-btn px-2.5 py-1 rounded-lg text-xs font-semibold">+20m</button>
+              <input type="time" id="breast-custom-time" class="px-2 py-1 rounded-lg text-xs font-semibold border outline-none" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);" title="เวลาเริ่มกิน" />
+            </div>
+          </div>
         </div>
 
         <!-- 1-Tap Quick-Tag Chips -->
@@ -412,7 +411,7 @@ body.night-mode .accent-btn { color: #1B1410; }
 
         <div class="grid grid-cols-3 gap-2.5">
           <div class="soft-box rounded-2xl p-3 text-center">
-            <div class="text-[11px] text-muted" data-i18n="statTotalMl">น้ำนมขวด</div>
+            <div id="stat-primary-label" class="text-[11px] text-muted" data-i18n="statTotalMl">เวลาเข้าเต้า</div>
             <div id="stat-ml" class="text-lg font-extrabold mt-0.5">0 ml</div>
             <div id="stat-boba" class="text-[10px] text-muted mt-0.5">≈ 0.0 แก้วชานม</div>
           </div>
@@ -471,6 +470,14 @@ body.night-mode .accent-btn { color: #1B1410; }
         <span class="text-xs font-semibold text-muted" data-i18n="editTimeLabel">เวลาเริ่มกิน • Start Time:</span>
         <input type="time" id="edit-time-input" class="px-2.5 py-1.5 rounded-xl text-sm font-bold border outline-none" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);" />
       </div>
+      <div id="edit-ml-row" class="hidden soft-box rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-muted">ปริมาณขวด • Bottle (ml):</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="edit-ml-minus" class="w-8 h-8 rounded-xl font-bold border flex items-center justify-center" style="background-color: var(--bg-card); border-color: var(--border-soft);">−</button>
+          <span id="edit-ml-val" class="text-sm font-extrabold min-w-[56px] text-center">90 ml</span>
+          <button type="button" id="edit-ml-plus" class="w-8 h-8 rounded-xl font-bold border flex items-center justify-center" style="background-color: var(--bg-card); border-color: var(--border-soft);">+</button>
+        </div>
+      </div>
       <div id="edit-tags-container" class="flex flex-wrap gap-2"></div>
       <input type="text" id="edit-comment-input" class="w-full px-3.5 py-2.5 rounded-2xl text-sm border outline-none" style="background-color: var(--bg-soft); border-color: var(--border-soft); color: var(--text-main);" />
       <div class="flex items-center gap-2">
@@ -517,6 +524,21 @@ body.night-mode .accent-btn { color: #1B1410; }
             <input type="date" id="baby-dob-input" class="w-full px-3 py-2 rounded-xl text-sm border outline-none" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);" />
           </div>
         </div>
+        <!-- Companion Picker inside Settings -->
+        <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-soft);">
+          <label class="block text-[11px] font-semibold text-muted" data-i18n="choosePetLabel">น้องสัตว์เลี้ยง • Companion:</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-pet="kitten" class="pet-select-btn chip-btn px-2 py-2 rounded-xl text-xs flex items-center justify-center gap-1">
+              <span>🐱</span><span>โมจิ</span>
+            </button>
+            <button type="button" data-pet="bunny" class="pet-select-btn chip-btn px-2 py-2 rounded-xl text-xs flex items-center justify-center gap-1">
+              <span>🐰</span><span>พุดดิ้ง</span>
+            </button>
+            <button type="button" data-pet="bear" class="pet-select-btn chip-btn px-2 py-2 rounded-xl text-xs flex items-center justify-center gap-1">
+              <span>🐻</span><span>ลาเต้</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="space-y-3">
@@ -543,13 +565,20 @@ body.night-mode .accent-btn { color: #1B1410; }
               <input type="file" id="import-json-input" accept=".json" class="hidden" />
             </label>
           </div>
+          <button type="button" id="reset-all-btn" class="w-full mt-2 py-2 rounded-xl text-xs font-semibold border text-red-500 transition" style="border-color: var(--border-soft);">🗑️ ล้างข้อมูลทั้งหมด • Reset All Data</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Warm Encouragement Pop-up -->
+  <div id="encourage-popup" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] px-4 py-3 rounded-2xl shadow-lg border flex items-center gap-2.5 transition-all duration-300 opacity-0 -translate-y-3 pointer-events-none cursor-pointer" style="background-color: var(--bg-card); border-color: var(--accent);">
+    <span class="text-xl shrink-0">💛</span>
+    <span id="encourage-popup-text" class="text-xs sm:text-sm font-semibold leading-snug"></span>
+  </div>
+
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg transition-all duration-300 opacity-0 pointer-events-none translate-y-3" style="background-color: var(--text-main); color: var(--bg-page);"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg transition-all duration-300 opacity-0 pointer-events-none translate-y-3 flex items-center gap-3" style="background-color: var(--text-main); color: var(--bg-page);"><span id="toast-msg"></span><button type="button" id="toast-undo-btn" class="hidden px-2.5 py-1 rounded-lg font-bold underline" style="background-color: var(--accent); color: #FFFFFF;">ยกเลิก • Undo</button></div>
 
   <!-- Optional Cloud & LIFF SDKs (Gracefully ignored if offline or unconfigured) -->
 
@@ -1172,7 +1201,7 @@ window.MilkySync = (function () {
     soundOn: (saved && saved.soundOn) || false,
     pet: (saved && saved.pet) || 'kitten',
     petMood: 'idle',
-    stars: saved && typeof saved.stars === 'number' ? saved.stars : 35,
+    stars: saved && typeof saved.stars === 'number' ? saved.stars : 0,
     babyName: (saved && saved.babyName) || '',
     babyPhoto: (saved && saved.babyPhoto) || '',
     babyDob: (saved && saved.babyDob) || '',
@@ -1187,25 +1216,24 @@ window.MilkySync = (function () {
     timeOffsetMin: 0,
     customTimeStr: '',
 
-    // Lock-screen-proof Breast Timer (supports switching sides in 1 feed!)
-    activeBreastSide: null, // null | 'left' | 'right'
-    sideStartedAt: null,    // timestamp when current active side resumed
-    sessionStartedAt: null, // timestamp when feed session first began
-    leftAccSec: 0,
-    rightAccSec: 0,
+    // Lock-screen & iOS-reload-proof Breast Timer (persisted in localStorage!)
+    activeBreastSide: (saved && saved.activeBreastSide) || null,
+    sideStartedAt: (saved && saved.sideStartedAt) || null,
+    sessionStartedAt: (saved && saved.sessionStartedAt) || null,
+    leftAccSec: (saved && typeof saved.leftAccSec === 'number') ? saved.leftAccSec : 0,
+    rightAccSec: (saved && typeof saved.rightAccSec === 'number') ? saved.rightAccSec : 0,
     timerTickHandle: null,
 
     selectedTags: [],
     rangeFilter: 'today', // today | yesterday | week
     editingId: null,
+    editingKind: 'feed',
     editTags: [],
 
-    logs: saved && Array.isArray(saved.logs) ? saved.logs : defaultLogs,
-    diapers: saved && Array.isArray(saved.diapers) ? saved.diapers : [
-      { id: 'd_seed_1', type: 'wet', timestamp: now - 60 * 60 * 1000, caregiver: 'คุณแม่' },
-      { id: 'd_seed_2', type: 'wet', timestamp: now - 190 * 60 * 1000, caregiver: 'คุณแม่' },
-      { id: 'd_seed_3', type: 'dirty', timestamp: now - 310 * 60 * 1000, caregiver: 'คุณพ่อ' }
-    ]
+    lastSaveAt: 0,
+    breastCustomTimeStr: '',
+    logs: saved && Array.isArray(saved.logs) ? saved.logs : [],
+    diapers: saved && Array.isArray(saved.diapers) ? saved.diapers : []
   };
 
   function persistState() {
@@ -1224,6 +1252,11 @@ window.MilkySync = (function () {
       babyDob: state.babyDob,
       caregiver: state.caregiver,
         familyCode: state.familyCode,
+        activeBreastSide: state.activeBreastSide,
+        sideStartedAt: state.sideStartedAt,
+        sessionStartedAt: state.sessionStartedAt,
+        leftAccSec: state.leftAccSec,
+        rightAccSec: state.rightAccSec,
         logs: state.logs,
         diapers: state.diapers
       };
@@ -1249,6 +1282,7 @@ window.MilkySync = (function () {
     }
     state.activeBreastSide = null;
     state.sideStartedAt = null;
+    persistState();
     if (state.timerTickHandle) {
       clearInterval(state.timerTickHandle);
       state.timerTickHandle = null;
@@ -1267,6 +1301,7 @@ window.MilkySync = (function () {
     }
     state.activeBreastSide = side;
     state.sideStartedAt = Date.now();
+    persistState();
     state.timerTickHandle = setInterval(updateBreastTimerDOM, 500);
     renderFeedControls();
   }
@@ -1276,6 +1311,10 @@ window.MilkySync = (function () {
     state.sessionStartedAt = null;
     state.leftAccSec = 0;
     state.rightAccSec = 0;
+    state.breastCustomTimeStr = '';
+    const bct = document.getElementById('breast-custom-time');
+    if (bct) bct.value = '';
+    persistState();
     renderFeedControls();
   }
 
@@ -1372,14 +1411,31 @@ window.MilkySync = (function () {
     } catch (e) {}
   }
 
-  function showToast(msg) {
+  function showToast(msg, onUndo) {
     const el = document.getElementById('toast');
-    el.textContent = msg;
+    const msgEl = document.getElementById('toast-msg');
+    const undoBtn = document.getElementById('toast-undo-btn');
+    msgEl.textContent = msg;
+    if (onUndo) {
+      undoBtn.classList.remove('hidden');
+      undoBtn.textContent = state.lang === 'en' ? 'Undo' : state.lang === 'th' ? 'ยกเลิก' : 'ยกเลิก • Undo';
+      el.classList.remove('pointer-events-none');
+      undoBtn.onclick = () => {
+        onUndo();
+        el.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+        undoBtn.classList.add('hidden');
+      };
+    } else {
+      undoBtn.classList.add('hidden');
+      undoBtn.onclick = null;
+      el.classList.add('pointer-events-none');
+    }
     el.classList.remove('opacity-0', 'translate-y-3');
     clearTimeout(el._timer);
     el._timer = setTimeout(() => {
-      el.classList.add('opacity-0', 'translate-y-3');
-    }, 2400);
+      el.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+      undoBtn.classList.add('hidden');
+    }, onUndo ? 5000 : 2400);
   }
 
   function spawnParticles(emojis) {
@@ -1397,6 +1453,69 @@ window.MilkySync = (function () {
     });
   }
 
+  const ENCOURAGE_QUOTES = {
+    th: [
+      'คุณแม่เก่งที่สุดเลยนะ เหนื่อยก็พักได้ 💛',
+      'อย่าลืมดื่มน้ำอุ่นๆ กับหาอะไรกินรองท้องด้วยนะ 💧',
+      'เบบี๋โชคดีมากเลยที่มีคุณแม่คอยดูแลแบบนี้ 🤍',
+      'ช่วงแรกจะเหนื่อยหน่อย เดี๋ยวทุกอย่างจะค่อยๆ ลงตัวนะ 🌿',
+      'ทำดีที่สุดแล้วนะวันนี้ ไม่ต้องกดดันตัวเองเลย 💛',
+      'ถ้าลูกร้องนาน หายใจลึกๆ นะ คุณแม่ไม่ได้อยู่คนเดียว 🤍'
+    ],
+    en: [
+      'You are doing an amazing job, Mama. Rest when you can 💛',
+      'Remember to drink water and grab a bite to eat 💧',
+      'Your baby is so lucky to have your love and care 🤍',
+      'The newborn weeks are tough—you are getting through it 🌿',
+      'You are doing more than enough today. Be gentle with yourself 💛',
+      'Take a deep breath—you are stronger than you think 🤍'
+    ]
+  };
+  let encourageIdx = 0;
+
+  function getTimeAwareGreeting() {
+    const h = new Date().getHours();
+    const isEn = state.lang === 'en';
+    if (h >= 0 && h < 6) {
+      return isEn
+        ? 'Late-night feeds are hard—you are doing amazing, Mama 🌙💛'
+        : 'ดึกแค่ไหนก็ยังมีเพื่อนอยู่นะ คุณแม่เก่งมากเลย 🌙💛';
+    }
+    if (h >= 6 && h < 17) {
+      return isEn
+        ? 'You are doing great today, Mama. Stay hydrated 💧💛'
+        : 'วันนี้คุณแม่เก่งมากเลย อย่าลืมดื่มน้ำเยอะๆ นะ 💧💛';
+    }
+    return isEn
+      ? 'Another day done—you did wonderfully. Rest when you can 💛'
+      : 'ผ่านไปอีกวันแล้วนะ เก่งมาก หาจังหวะพักสายตาบ้างนะ 💛';
+  }
+
+  function nextEncourageQuote() {
+    const pool = state.lang === 'en' ? ENCOURAGE_QUOTES.en : ENCOURAGE_QUOTES.th;
+    const msg = pool[encourageIdx % pool.length];
+    encourageIdx += 1;
+    return msg;
+  }
+
+  function showEncouragePopup(msg) {
+    const pop = document.getElementById('encourage-popup');
+    const txt = document.getElementById('encourage-popup-text');
+    if (!pop || !txt || !msg) return;
+    txt.textContent = msg;
+    pop.classList.remove('opacity-0', '-translate-y-3', 'pointer-events-none');
+    clearTimeout(pop._timer);
+    pop._timer = setTimeout(() => {
+      pop.classList.add('opacity-0', '-translate-y-3', 'pointer-events-none');
+    }, 4200);
+  }
+
+  document.getElementById('encourage-popup').addEventListener('click', () => {
+    const pop = document.getElementById('encourage-popup');
+    clearTimeout(pop._timer);
+    pop.classList.add('opacity-0', '-translate-y-3', 'pointer-events-none');
+  });
+
   function triggerPetReaction(mood, speechText, particles) {
     state.petMood = mood;
     const wrapper = document.getElementById('pet-wrapper');
@@ -1406,7 +1525,7 @@ window.MilkySync = (function () {
     else if (mood === 'happy' || mood === 'starry') wrapper.classList.add('pet-happy');
     else wrapper.classList.add('pet-idle');
 
-    document.getElementById('pet-speech').textContent = speechText;
+    showEncouragePopup(speechText);
     renderPet();
     if (particles && particles.length) spawnParticles(particles);
 
@@ -1502,6 +1621,7 @@ window.MilkySync = (function () {
       : t('syncLocal');
     renderBabyProfile();
 
+    document.documentElement.classList.toggle('night-mode', state.nightMode);
     document.body.classList.toggle('night-mode', state.nightMode);
     const metaTheme = document.getElementById('meta-theme-color');
     if (metaTheme) metaTheme.setAttribute('content', state.nightMode ? '#171210' : '#FFF9F2');
@@ -1622,7 +1742,13 @@ window.MilkySync = (function () {
     updateBreastTimerDOM();
 
     const startHintEl = document.getElementById('timer-start-hint');
-    if (state.sessionStartedAt) {
+    const curSecs = getBreastSeconds();
+    if (curSecs.total >= 5400) {
+      startHintEl.textContent = state.lang === 'en'
+        ? 'Over 90m! Forgot to stop? Tap ↺ to reset'
+        : 'เกิน 90 น. แล้ว! ถ้าลืมกดหยุด แตะ ↺ เพื่อรีเซ็ตได้นะ';
+      startHintEl.classList.remove('hidden');
+    } else if (state.sessionStartedAt) {
       const prefix = state.lang === 'en' ? 'Started at ' : state.lang === 'th' ? 'เริ่มตอน ' : 'เริ่ม • Started ';
       startHintEl.textContent = prefix + formatTime(state.sessionStartedAt);
       startHintEl.classList.remove('hidden');
@@ -1658,11 +1784,29 @@ window.MilkySync = (function () {
     const filteredDiapers = getFilteredDiapers();
 
     const totalMl = filtered.reduce((sum, l) => sum + (l.type === 'bottle' ? (l.ml || 0) : 0), 0);
+    const totalBreastMin = filtered.reduce((sum, l) => sum + (l.type === 'breast' ? (l.durationMin || 0) : 0), 0);
     const spitupCount = filtered.filter((l) => l.tags && l.tags.includes('spitup')).length;
     const bobaEq = (totalMl / 300).toFixed(1);
+    const primaryLabelEl = document.getElementById('stat-primary-label');
 
-    document.getElementById('stat-ml').textContent = totalMl + ' ml';
-    document.getElementById('stat-boba').textContent = `≈ ${bobaEq} ${t('bobaUnit')}`;
+    if (totalMl === 0) {
+      const bh = Math.floor(totalBreastMin / 60);
+      const bm = totalBreastMin % 60;
+      if (primaryLabelEl) primaryLabelEl.textContent = state.lang === 'en' ? 'Breast Time' : 'เวลาเข้าเต้า';
+      document.getElementById('stat-ml').textContent = bh > 0 ? `${bh}h ${bm}m` : `${bm}m`;
+      document.getElementById('stat-boba').textContent = state.lang === 'en' ? 'total nursing' : 'รวมเวลาเข้าเต้า';
+    } else if (totalBreastMin > 0) {
+      const bh = Math.floor(totalBreastMin / 60);
+      const bm = totalBreastMin % 60;
+      const bStr = bh > 0 ? `${bh}h ${bm}m` : `${bm}m`;
+      if (primaryLabelEl) primaryLabelEl.textContent = t('statTotalMl');
+      document.getElementById('stat-ml').textContent = totalMl + ' ml';
+      document.getElementById('stat-boba').textContent = (state.lang === 'en' ? 'Breast: ' : 'เต้า ') + bStr;
+    } else {
+      if (primaryLabelEl) primaryLabelEl.textContent = t('statTotalMl');
+      document.getElementById('stat-ml').textContent = totalMl + ' ml';
+      document.getElementById('stat-boba').textContent = `≈ ${bobaEq} ${t('bobaUnit')}`;
+    }
     document.getElementById('stat-feeds').textContent = filtered.length;
     document.getElementById('stat-spitup').textContent = spitupCount;
 
@@ -1693,14 +1837,35 @@ window.MilkySync = (function () {
   function renderTimeline() {
     const list = document.getElementById('timeline-list');
     list.innerHTML = '';
-    const filtered = getFilteredLogs();
+    const feedItems = getFilteredLogs().map((l) => ({ ...l, _kind: 'feed' }));
+    const diaperItems = getFilteredDiapers().map((d) => ({ ...d, _kind: 'diaper' }));
+    const combined = [...feedItems, ...diaperItems].sort((a, b) => b.timestamp - a.timestamp);
 
-    if (filtered.length === 0) {
+    if (combined.length === 0) {
       list.innerHTML = `<div class="text-center text-xs text-muted py-8">${t('emptyLog')}</div>`;
       return;
     }
 
-    filtered.forEach((entry) => {
+    combined.forEach((entry) => {
+      if (entry._kind === 'diaper') {
+        const dItem = document.createElement('div');
+        dItem.className = 'soft-box rounded-2xl px-3 py-2.5 cursor-pointer transition hover:opacity-95 flex items-center justify-between gap-2';
+        const dIcon = entry.type === 'wet' ? '💧' : '💩';
+        const dLabel = entry.type === 'wet' ? t('wetDiaper') : t('dirtyDiaper');
+        const datePrefix = state.rangeFilter === 'week' ? `${formatDateShort(entry.timestamp)} • ` : '';
+        const cgHtml = entry.caregiver ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md opacity-75" style="background-color: var(--bg-card);">${escapeHtml(entry.caregiver)}</span>` : '';
+        dItem.innerHTML = `
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-base">${dIcon}</span>
+            <span class="font-bold text-sm">${dLabel}</span>
+            ${cgHtml}
+          </div>
+          <span class="text-xs font-semibold text-muted tabular-nums shrink-0">${datePrefix}${formatTime(entry.timestamp)}</span>
+        `;
+        dItem.addEventListener('click', () => openEditDiaperModal(entry.id));
+        list.appendChild(dItem);
+        return;
+      }
       const item = document.createElement('div');
       item.className = 'soft-box rounded-2xl p-3 cursor-pointer transition hover:opacity-95';
       const icon = entry.type === 'bottle' ? (entry.milkType === 'formula' ? '🥛' : '🍼') : '🤱';
@@ -1787,10 +1952,35 @@ window.MilkySync = (function () {
     const entry = state.logs.find((l) => l.id === id);
     if (!entry) return;
     state.editingId = id;
+    state.editingKind = 'feed';
     state.editTags = [...(entry.tags || [])];
     document.getElementById('edit-time-input').value = toTimeInputValue(entry.timestamp);
     document.getElementById('edit-comment-input').value = entry.comment || '';
+    document.getElementById('edit-tags-container').classList.remove('hidden');
+    document.getElementById('edit-comment-input').classList.remove('hidden');
+    const mlRow = document.getElementById('edit-ml-row');
+    if (entry.type === 'bottle') {
+      state.editMl = entry.ml || 90;
+      document.getElementById('edit-ml-val').textContent = state.editMl + ' ml';
+      mlRow.classList.remove('hidden');
+    } else {
+      mlRow.classList.add('hidden');
+    }
     renderEditTags();
+    const modal = document.getElementById('edit-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function openEditDiaperModal(id) {
+    const entry = state.diapers.find((d) => d.id === id);
+    if (!entry) return;
+    state.editingId = id;
+    state.editingKind = 'diaper';
+    document.getElementById('edit-time-input').value = toTimeInputValue(entry.timestamp);
+    document.getElementById('edit-tags-container').classList.add('hidden');
+    document.getElementById('edit-comment-input').classList.add('hidden');
+    document.getElementById('edit-ml-row').classList.add('hidden');
     const modal = document.getElementById('edit-modal');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
@@ -1860,7 +2050,11 @@ window.MilkySync = (function () {
       }));
     }
     persistState();
-    renderAll();
+    if (state.activeBreastSide && state.sideStartedAt) {
+    state.timerTickHandle = setInterval(updateBreastTimerDOM, 500);
+  }
+
+  renderAll();
   }
 
   // ---------- Events ----------
@@ -1890,20 +2084,17 @@ window.MilkySync = (function () {
       state.pet = btn.dataset.pet;
       persistState();
       playChime('pat');
-      const greetings = {
-        kitten: state.lang === 'en' ? 'Meow~ Ready for milk!' : 'เหมียว~ พร้อมกินนมแล้ว!',
-        bunny: state.lang === 'en' ? 'Hop hop~ Milk time!' : 'กระต่ายน้อยพร้อมแล้ว!',
-        bear: state.lang === 'en' ? 'Cozy bear hugs~' : 'น้องลาเต้พร้อมลุย!'
-      };
-      triggerPetReaction('happy', greetings[state.pet], ['✨', '💛']);
+      const msg = state.lang === 'en'
+        ? 'Here with you for every feed, Mama 💛'
+        : 'พร้อมอยู่เป็นเพื่อนให้กำลังใจคุณแม่ทุกมื้อเลยนะ 💛';
+      triggerPetReaction('happy', msg, ['✨', '💛']);
       renderTranslations();
     });
   });
 
   document.getElementById('pet-wrapper').addEventListener('click', () => {
     playChime('pat');
-    const msg = state.lang === 'en' ? 'Hehe, thanks for the pats!' : 'งื้อ~ ขอบคุณที่ลูบหัวนะ 💛';
-    triggerPetReaction('happy', msg, ['💛', '✨']);
+    triggerPetReaction('happy', nextEncourageQuote(), ['💛', '✨']);
   });
 
   document.getElementById('mode-bottle').addEventListener('click', () => {
@@ -1979,8 +2170,39 @@ window.MilkySync = (function () {
     renderQuickTags();
   });
 
-  // Save Feed
+  // Breast Quick Duration (+10m / +15m / +20m) & Custom Start Time
+  document.querySelectorAll('.breast-quick-min').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pauseCurrentBreastSide();
+      const addSec = Number(btn.dataset.bmin) * 60;
+      const lastBreast = [...state.logs].sort((a, b) => b.timestamp - a.timestamp).find((l) => l.type === 'breast');
+      const targetSide = state.leftAccSec > 0 && state.rightAccSec === 0 ? 'right' : (lastBreast && lastBreast.side === 'left' ? 'right' : 'left');
+      if (targetSide === 'right') state.rightAccSec += addSec;
+      else state.leftAccSec += addSec;
+      if (!state.sessionStartedAt) {
+        state.sessionStartedAt = Date.now() - (state.leftAccSec + state.rightAccSec) * 1000;
+      }
+      renderFeedControls();
+    });
+  });
+
+  document.getElementById('breast-custom-time').addEventListener('change', (e) => {
+    state.breastCustomTimeStr = e.target.value;
+    if (state.breastCustomTimeStr) {
+      const [hh, mm] = state.breastCustomTimeStr.split(':').map(Number);
+      const d = new Date();
+      d.setHours(hh, mm, 0, 0);
+      if (d.getTime() > Date.now() + 60000) d.setDate(d.getDate() - 1);
+      state.sessionStartedAt = d.getTime();
+      renderFeedControls();
+    }
+  });
+
+  // Save Feed (with 1s double-tap guard + 5s Undo)
   document.getElementById('save-feed-btn').addEventListener('click', () => {
+    if (Date.now() - state.lastSaveAt < 900) return;
+    state.lastSaveAt = Date.now();
+
     const secs = getBreastSeconds();
     pauseCurrentBreastSide();
 
@@ -2007,15 +2229,30 @@ window.MilkySync = (function () {
       state.customTimeStr = '';
       document.getElementById('custom-feed-time').value = '';
     } else {
-      startTs = state.sessionStartedAt || (savedAt - secs.total * 1000);
-      endTs = savedAt;
       durMin = Math.max(1, Math.round(secs.total / 60));
-      if (secs.left > 0 && secs.right > 0) sideVal = 'both';
-      else if (secs.right > 0) sideVal = 'right';
-      else sideVal = 'left';
+      if (state.breastCustomTimeStr && state.sessionStartedAt) {
+        startTs = state.sessionStartedAt;
+        endTs = startTs + Math.max(60, secs.total) * 1000;
+      } else {
+        startTs = state.sessionStartedAt || (savedAt - secs.total * 1000);
+        endTs = savedAt;
+      }
+      if (secs.left > 0 && secs.right > 0) {
+        sideVal = 'both';
+      } else if (secs.right > 0) {
+        sideVal = 'right';
+      } else if (secs.left > 0) {
+        sideVal = 'left';
+      } else {
+        const lastBreast = [...state.logs].sort((a, b) => b.timestamp - a.timestamp).find((l) => l.type === 'breast');
+        sideVal = lastBreast && lastBreast.side === 'left' ? 'right' : 'left';
+      }
       state.sessionStartedAt = null;
       state.leftAccSec = 0;
       state.rightAccSec = 0;
+      state.breastCustomTimeStr = '';
+      const bct = document.getElementById('breast-custom-time');
+      if (bct) bct.value = '';
     }
 
     const newEntry = {
@@ -2035,7 +2272,8 @@ window.MilkySync = (function () {
     };
 
     state.logs.unshift(newEntry);
-    state.stars += tags.includes('lot') ? 15 : 10;
+    const earnedStars = tags.includes('lot') ? 15 : 10;
+    state.stars += earnedStars;
     state.selectedTags = [];
     document.getElementById('feed-comment').value = '';
 
@@ -2044,19 +2282,27 @@ window.MilkySync = (function () {
 
     if (tags.includes('spitup')) {
       playChime('soothe');
-      triggerPetReaction('soothe', state.lang === 'en' ? 'Gentle pats~ Let\'s wipe up!' : 'โอ๋ๆ ลูบหลังเช็ดปากให้นะ 🫧', ['🫧', '🤍', '✨']);
+      triggerPetReaction('soothe', state.lang === 'en' ? 'Spit-ups are normal—take a breath, you\'ve got this 🤍' : 'ไม่เป็นไรนะ เด็กเล็กแหวะเป็นเรื่องปกติ ค่อยๆ อุ้มเรอนะคุณแม่ 🤍', ['🤍', '✨']);
+    } else if (tags.includes('fussy')) {
+      playChime('soothe');
+      triggerPetReaction('soothe', state.lang === 'en' ? 'Fussy feeds are tough—sending a hug, you did great 🤍' : 'มื้อนี้เหนื่อยหน่อยนะ กอดๆ คุณแม่ทำดีที่สุดแล้ว 🤍', ['💛', '🤍']);
     } else if (tags.includes('lot')) {
       playChime('feed');
-      triggerPetReaction('starry', state.lang === 'en' ? 'Drank a lot! Bonus +15 ⭐!' : 'เก่งมาก กินเยอะเลย! โบนัส +15 ⭐!', ['⭐', '🍼', '💛']);
+      triggerPetReaction('starry', state.lang === 'en' ? 'Full happy tummy! Great job, Mama—get some rest 💛' : 'น้องอิ่มแปล้เลย คุณแม่เก่งมาก! อย่าลืมหาจังหวะพักนะ 💛', ['⭐', '💛']);
     } else if (tags.includes('sleepy')) {
       playChime('soothe');
-      triggerPetReaction('sleepy', state.lang === 'en' ? 'Sweet milky dreams Zzz' : 'จุ๊ๆ หลับปุ๋ยเลย ฝันดีนะ Zzz', ['💤', '🌙']);
+      triggerPetReaction('sleepy', state.lang === 'en' ? 'Baby is asleep—try to rest too, Mama 🌙💛' : 'น้องหลับปุ๋ยแล้ว คุณแม่รีบเอนหลังพักตามน้องเลยนะ 🌙💛', ['🌙', '💛']);
     } else {
       playChime('feed');
-      triggerPetReaction('happy', state.lang === 'en' ? 'Yummy milk! Thank you!' : 'อ้ำๆ อร่อยจัง ขอบคุณนะ! 🍼', ['🍼', '⭐', '💛']);
+      triggerPetReaction('happy', state.lang === 'en' ? 'Another feed done! You are doing great, drink some water 💧💛' : 'ผ่านไปอีกมื้อแล้ว เก่งมากคุณแม่ อย่าลืมดื่มน้ำนะ 💧💛', ['💛', '✨']);
     }
 
-    showToast(t('toastLogged'));
+    showToast(t('toastLogged'), () => {
+      state.logs = state.logs.filter((l) => l.id !== newEntry.id);
+      state.stars = Math.max(0, state.stars - earnedStars);
+      persistState();
+      renderAll();
+    });
     renderAll();
   });
 
@@ -2073,9 +2319,13 @@ window.MilkySync = (function () {
     persistState();
     if (state.cloudConnected) window.MilkySync.insertDiaper(state.familyCode, item);
     playChime('pat');
-    showToast(t('toastDiaper'));
-    renderPet();
-    renderElapsedAndStats();
+    showToast(t('toastDiaper'), () => {
+      state.diapers = state.diapers.filter((d) => d.id !== item.id);
+      state.stars = Math.max(0, state.stars - 3);
+      persistState();
+      renderAll();
+    });
+    renderAll();
   }
 
   document.getElementById('log-wet-btn').addEventListener('click', () => logDiaper('wet'));
@@ -2132,23 +2382,48 @@ window.MilkySync = (function () {
 
   // Edit Modal
   document.getElementById('close-edit-modal').addEventListener('click', () => closeModal('edit-modal'));
+  document.getElementById('edit-ml-minus').addEventListener('click', () => {
+    state.editMl = Math.max(10, (state.editMl || 90) - 10);
+    document.getElementById('edit-ml-val').textContent = state.editMl + ' ml';
+  });
+  document.getElementById('edit-ml-plus').addEventListener('click', () => {
+    state.editMl = Math.min(300, (state.editMl || 90) + 10);
+    document.getElementById('edit-ml-val').textContent = state.editMl + ' ml';
+  });
 
   document.getElementById('save-edit-btn').addEventListener('click', () => {
-    const entry = state.logs.find((l) => l.id === state.editingId);
-    if (entry) {
-      const timeVal = document.getElementById('edit-time-input').value;
-      if (timeVal) {
-        const [hh, mm] = timeVal.split(':').map(Number);
-        const orig = new Date(entry.timestamp);
-        const diff = entry.endTimestamp ? (entry.endTimestamp - entry.timestamp) : 0;
-        orig.setHours(hh, mm, 0, 0);
-        entry.timestamp = orig.getTime();
-        if (entry.endTimestamp) entry.endTimestamp = entry.timestamp + diff;
+    if (state.editingKind === 'diaper') {
+      const dEntry = state.diapers.find((d) => d.id === state.editingId);
+      if (dEntry) {
+        const timeVal = document.getElementById('edit-time-input').value;
+        if (timeVal) {
+          const [hh, mm] = timeVal.split(':').map(Number);
+          const orig = new Date(dEntry.timestamp);
+          orig.setHours(hh, mm, 0, 0);
+          dEntry.timestamp = orig.getTime();
+        }
+        persistState();
       }
-      entry.tags = [...state.editTags];
-      entry.comment = document.getElementById('edit-comment-input').value.trim();
-      persistState();
-      if (state.cloudConnected) window.MilkySync.upsertFeed(state.familyCode, entry);
+    } else {
+      const entry = state.logs.find((l) => l.id === state.editingId);
+      if (entry) {
+        const timeVal = document.getElementById('edit-time-input').value;
+        if (timeVal) {
+          const [hh, mm] = timeVal.split(':').map(Number);
+          const orig = new Date(entry.timestamp);
+          const diff = entry.endTimestamp ? (entry.endTimestamp - entry.timestamp) : 0;
+          orig.setHours(hh, mm, 0, 0);
+          entry.timestamp = orig.getTime();
+          if (entry.endTimestamp) entry.endTimestamp = entry.timestamp + diff;
+        }
+        if (entry.type === 'bottle' && typeof state.editMl === 'number') {
+          entry.ml = state.editMl;
+        }
+        entry.tags = [...state.editTags];
+        entry.comment = document.getElementById('edit-comment-input').value.trim();
+        persistState();
+        if (state.cloudConnected) window.MilkySync.upsertFeed(state.familyCode, entry);
+      }
     }
     closeModal('edit-modal');
     showToast(t('toastUpdated'));
@@ -2157,9 +2432,15 @@ window.MilkySync = (function () {
 
   document.getElementById('delete-entry-btn').addEventListener('click', () => {
     const delId = state.editingId;
-    state.logs = state.logs.filter((l) => l.id !== delId);
-    persistState();
-    if (state.cloudConnected) window.MilkySync.deleteFeed(state.familyCode, delId);
+    if (state.editingKind === 'diaper') {
+      state.diapers = state.diapers.filter((d) => d.id !== delId);
+      state.stars = Math.max(0, state.stars - 3);
+      persistState();
+    } else {
+      state.logs = state.logs.filter((l) => l.id !== delId);
+      persistState();
+      if (state.cloudConnected) window.MilkySync.deleteFeed(state.familyCode, delId);
+    }
     closeModal('edit-modal');
     showToast(t('toastDeleted'));
     renderAll();
@@ -2271,6 +2552,35 @@ window.MilkySync = (function () {
     reader.readAsText(file);
     e.target.value = '';
   });
+
+  // 2-Tap Safe Reset All Data
+  const resetAllBtn = document.getElementById('reset-all-btn');
+  if (resetAllBtn) {
+    let resetArmed = false;
+    let resetArmTimer = null;
+    resetAllBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetAllBtn.textContent = '⚠️ กดอีกครั้งเพื่อยืนยันล้างทั้งหมด • Tap again to confirm';
+        resetArmTimer = setTimeout(() => {
+          resetArmed = false;
+          resetAllBtn.textContent = '🗑️ ล้างข้อมูลทั้งหมด • Reset All Data';
+        }, 4000);
+        return;
+      }
+      clearTimeout(resetArmTimer);
+      resetArmed = false;
+      resetAllBtn.textContent = '🗑️ ล้างข้อมูลทั้งหมด • Reset All Data';
+      state.logs = [];
+      state.diapers = [];
+      state.stars = 0;
+      resetBreastTimer();
+      persistState();
+      closeModal('family-modal');
+      showToast(state.lang === 'en' ? 'All data cleared ✨' : 'ล้างข้อมูลทั้งหมดเรียบร้อย ✨');
+      renderAll();
+    });
+  }
 
   // Visibility change -> immediately refresh lock-screen-proof timer
   document.addEventListener('visibilitychange', () => {
