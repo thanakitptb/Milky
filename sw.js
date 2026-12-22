@@ -1,4 +1,4 @@
-const CACHE_NAME = 'milky-pwa-gh-v9';
+const CACHE_NAME = 'milky-pwa-gh-v10';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {

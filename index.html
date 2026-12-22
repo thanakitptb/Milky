@@ -228,7 +228,7 @@ body.night-mode .accent-btn { color: #1B1410; }
           <!-- Last Fed & Pet Progress -->
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-2">
-              <div class="text-[11px] font-medium text-muted" data-i18n="lastFedLabel">กินนมล่าสุด</div>
+              <div id="last-fed-label" class="text-[11px] font-medium text-muted" data-i18n="lastFedLabel">กินนมเสร็จล่าสุด</div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span id="pet-level-badge" class="text-[11px] font-bold">Lv. 1</span>
                 <span class="text-[11px] font-semibold" style="color: var(--accent-dark);">⭐ <span id="milk-stars">0</span></span>
@@ -706,12 +706,16 @@ body.night-mode .accent-btn { color: #1B1410; }
   <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.55);">
     <div class="card rounded-3xl max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base" data-i18n="editModalTitle">แก้ไขรายการ • Edit Feed</h3>
+        <h3 id="edit-modal-title" class="font-bold text-base" data-i18n="editModalTitle">แก้ไขรายการ • Edit</h3>
         <button type="button" id="close-edit-modal" class="w-8 h-8 rounded-full flex items-center justify-center text-muted" style="background-color: var(--bg-soft);">✕</button>
       </div>
       <div class="soft-box rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-muted" data-i18n="editTimeLabel">เวลาเริ่มกิน • Start Time:</span>
+        <span class="text-xs font-semibold text-muted" data-i18n="editTimeLabel">เวลาเริ่ม • Start Time:</span>
         <input type="time" id="edit-time-input" class="px-2.5 py-1.5 rounded-xl text-sm font-bold border outline-none" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);" />
+      </div>
+      <div id="edit-end-time-row" class="hidden soft-box rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-muted" id="edit-end-time-label">เวลาจบ • End Time:</span>
+        <input type="time" id="edit-end-time-input" class="px-2.5 py-1.5 rounded-xl text-sm font-bold border outline-none" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);" />
       </div>
       <div id="edit-ml-row" class="hidden soft-box rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
         <span class="text-xs font-semibold text-muted">ปริมาณขวด • Bottle (ml):</span>
@@ -881,7 +885,7 @@ window.MILKY_I18N = {
     petKitten: 'โมจิ • Kitten',
     petBunny: 'พุดดิ้ง • Bunny',
     petBear: 'ลาเต้ • Bear',
-    lastFedLabel: 'กินนมล่าสุด • Last fed',
+    lastFedLabel: 'กินนมเสร็จล่าสุด • Last finished',
     logFeedTitle: 'บันทึกมื้อนม • Log Feed',
     bottleTab: 'ขวด • Bottle',
     breastTab: 'เต้า • Breast',
@@ -1033,7 +1037,7 @@ window.MILKY_I18N = {
     petKitten: 'Mochi (Kitten)',
     petBunny: 'Pudding (Bunny)',
     petBear: 'Latte (Bear)',
-    lastFedLabel: 'Last fed',
+    lastFedLabel: 'Last finished',
     logFeedTitle: 'Log Feed',
     bottleTab: 'Bottle',
     breastTab: 'Breast',
@@ -1733,6 +1737,24 @@ window.MilkySync = (function () {
     document.getElementById('left-timer-val').textContent = formatTimer(secs.left);
     document.getElementById('right-timer-val').textContent = formatTimer(secs.right);
     document.getElementById('breast-timer-display').textContent = formatTimer(secs.total);
+    const saveBtnSpan = document.querySelector('#save-feed-btn [data-i18n="saveFeedBtn"]');
+    if (saveBtnSpan) {
+      if (state.feedMode === 'breast' && (state.activeBreastSide || secs.total > 0)) {
+        saveBtnSpan.textContent = state.lang === 'en' ? '⏹ Stop & Save Feed' : '⏹ หยุด & บันทึกมื้อนม';
+      } else {
+        saveBtnSpan.textContent = t('saveFeedBtn');
+      }
+    }
+    if (state.activeBreastSide || secs.total > 0) {
+      const heroEl = document.getElementById('elapsed-display');
+      const heroLbl = document.getElementById('last-fed-label');
+      if (heroEl) heroEl.textContent = formatTimer(secs.total);
+      if (heroLbl) {
+        heroLbl.textContent = state.activeBreastSide
+          ? (state.lang === 'en' ? '🍼 Feeding now...' : '🍼 กำลังกินนมอยู่...')
+          : (state.lang === 'en' ? '⏸ Feeding paused' : '⏸ พักจับเวลากินนม');
+      }
+    }
   }
 
   // ---------- Helpers ----------
@@ -2236,7 +2258,7 @@ window.MilkySync = (function () {
           }).join('');
         wakeHistEl.querySelectorAll('[data-sleep-edit]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            if (typeof openEditModal === 'function') openEditModal(btn.dataset.sleepEdit, 'sleep');
+            if (typeof openEditSleepModal === 'function') openEditSleepModal(btn.dataset.sleepEdit);
           });
         });
       }
@@ -2376,22 +2398,45 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
   }
 
   function renderElapsedAndStats() {
-    const allSorted = [...state.logs].sort((a, b) => b.timestamp - a.timestamp);
+    const allSorted = [...state.logs].sort((a, b) => (b.endTimestamp || b.timestamp) - (a.endTimestamp || a.timestamp));
     const reminderMin = ((window.MILKY_CONFIG && window.MILKY_CONFIG.DEFAULT_REMINDER_HOURS) || 3) * 60;
+    const labelEl = document.getElementById('last-fed-label');
+    const elapsedEl = document.getElementById('elapsed-display');
+    const hintEl = document.getElementById('next-feed-hint');
+    const secs = getBreastSeconds();
 
-    if (allSorted.length > 0) {
-      const diffMin = Math.max(0, Math.floor((Date.now() - allSorted[0].timestamp) / 60000));
+    // Step 1: Actively feeding -> show live nursing timer
+    if (state.activeBreastSide || secs.total > 0) {
+      if (labelEl) {
+        labelEl.textContent = state.activeBreastSide
+          ? (state.lang === 'en' ? '🍼 Feeding now...' : '🍼 กำลังกินนมอยู่...')
+          : (state.lang === 'en' ? '⏸ Feeding paused' : '⏸ พักจับเวลากินนม');
+      }
+      elapsedEl.textContent = formatTimer(secs.total);
+      const sideTxt = state.activeBreastSide === 'left'
+        ? (state.lang === 'en' ? 'Left side' : 'เต้าซ้าย')
+        : (state.activeBreastSide === 'right' ? (state.lang === 'en' ? 'Right side' : 'เต้าขวา') : '');
+      hintEl.textContent = state.lang === 'en'
+        ? `${sideTxt ? sideTxt + ' • ' : ''}Tap Stop & Save when done`
+        : `${sideTxt ? sideTxt + ' • ' : ''}กด "หยุด & บันทึก" เมื่อกินเสร็จ`;
+    } else if (allSorted.length > 0) {
+      // Step 2: Finished feeding -> count elapsed time from END timestamp!
+      if (labelEl) labelEl.textContent = t('lastFedLabel');
+      const finishTs = allSorted[0].endTimestamp || allSorted[0].timestamp;
+      const diffMin = Math.max(0, Math.floor((Date.now() - finishTs) / 60000));
       const hrs = Math.floor(diffMin / 60);
       const mins = diffMin % 60;
-      document.getElementById('elapsed-display').textContent = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+      elapsedEl.textContent = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
 
-      const hintEl = document.getElementById('next-feed-hint');
-      if (diffMin < reminderMin - 45) hintEl.textContent = t('statusFull');
-      else if (diffMin < reminderMin) hintEl.textContent = t('statusSoon');
-      else hintEl.textContent = t('statusHungry');
+      const finStr = formatTime(finishTs);
+      const prefix = state.lang === 'en' ? `Done ${finStr} • ` : `เสร็จ ${finStr} • `;
+      if (diffMin < reminderMin - 45) hintEl.textContent = prefix + t('statusFull');
+      else if (diffMin < reminderMin) hintEl.textContent = prefix + t('statusSoon');
+      else hintEl.textContent = prefix + t('statusHungry');
     } else {
-      document.getElementById('elapsed-display').textContent = '--';
-      document.getElementById('next-feed-hint').textContent = t('statusSoon');
+      if (labelEl) labelEl.textContent = t('lastFedLabel');
+      elapsedEl.textContent = '--';
+      hintEl.textContent = t('statusSoon');
     }
 
     const filtered = getFilteredLogs();
@@ -2602,7 +2647,18 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
     state.editingId = id;
     state.editingKind = 'feed';
     state.editTags = [...(entry.tags || [])];
+    const titleEl = document.getElementById('edit-modal-title');
+    if (titleEl) titleEl.textContent = state.lang === 'en' ? 'Edit Feed Entry' : 'แก้ไขมื้อนม';
     document.getElementById('edit-time-input').value = toTimeInputValue(entry.timestamp);
+    const endRow = document.getElementById('edit-end-time-row');
+    const endInput = document.getElementById('edit-end-time-input');
+    if (entry.type === 'breast') {
+      endRow.classList.remove('hidden');
+      endInput.value = toTimeInputValue(entry.endTimestamp || entry.timestamp);
+    } else {
+      endRow.classList.add('hidden');
+      endInput.value = '';
+    }
     document.getElementById('edit-comment-input').value = entry.comment || '';
     document.getElementById('edit-tags-container').classList.remove('hidden');
     document.getElementById('edit-comment-input').classList.remove('hidden');
@@ -2625,7 +2681,10 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
     if (!entry) return;
     state.editingId = id;
     state.editingKind = 'diaper';
+    const titleEl = document.getElementById('edit-modal-title');
+    if (titleEl) titleEl.textContent = state.lang === 'en' ? 'Edit Diaper' : 'แก้ไขผ้าอ้อม';
     document.getElementById('edit-time-input').value = toTimeInputValue(entry.timestamp);
+    document.getElementById('edit-end-time-row').classList.add('hidden');
     document.getElementById('edit-tags-container').classList.add('hidden');
     document.getElementById('edit-comment-input').classList.add('hidden');
     document.getElementById('edit-ml-row').classList.add('hidden');
@@ -2639,7 +2698,13 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
     if (!entry) return;
     state.editingId = id;
     state.editingKind = 'sleep';
+    const titleEl = document.getElementById('edit-modal-title');
+    if (titleEl) titleEl.textContent = state.lang === 'en' ? 'Edit Sleep / Wake' : 'แก้ไขเวลาตื่น–หลับ';
     document.getElementById('edit-time-input').value = toTimeInputValue(entry.startTs);
+    const endRow = document.getElementById('edit-end-time-row');
+    const endInput = document.getElementById('edit-end-time-input');
+    endRow.classList.remove('hidden');
+    endInput.value = toTimeInputValue(entry.endTs || entry.startTs);
     document.getElementById('edit-tags-container').classList.add('hidden');
     document.getElementById('edit-comment-input').classList.add('hidden');
     document.getElementById('edit-ml-row').classList.add('hidden');
@@ -3363,26 +3428,39 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
   });
 
   document.getElementById('save-edit-btn').addEventListener('click', () => {
+    const startVal = document.getElementById('edit-time-input').value;
+    const endVal = document.getElementById('edit-end-time-input').value;
+
     if (state.editingKind === 'sleep') {
       const sEntry = state.sleepLogs.find((x) => x.id === state.editingId);
       if (sEntry) {
-        const timeVal = document.getElementById('edit-time-input').value;
-        if (timeVal) {
-          const [hh, mm] = timeVal.split(':').map(Number);
-          const orig = new Date(sEntry.startTs);
-          const diff = sEntry.endTs - sEntry.startTs;
-          orig.setHours(hh, mm, 0, 0);
-          sEntry.startTs = orig.getTime();
-          sEntry.endTs = sEntry.startTs + diff;
+        const origStart = new Date(sEntry.startTs);
+        let newStart = sEntry.startTs;
+        if (startVal) {
+          const [sh, sm] = startVal.split(':').map(Number);
+          origStart.setHours(sh, sm, 0, 0);
+          newStart = origStart.getTime();
         }
+        let newEnd = sEntry.endTs;
+        if (endVal) {
+          const [eh, em] = endVal.split(':').map(Number);
+          const endD = new Date(newStart);
+          endD.setHours(eh, em, 0, 0);
+          newEnd = endD.getTime();
+          if (newEnd < newStart) newEnd += 24 * 60 * 60 * 1000;
+        } else if (startVal) {
+          newEnd = newStart + (sEntry.endTs - sEntry.startTs);
+        }
+        sEntry.startTs = newStart;
+        sEntry.endTs = newEnd;
+        sEntry.durationMin = Math.max(1, Math.round((newEnd - newStart) / 60000));
         persistState();
       }
     } else if (state.editingKind === 'diaper') {
       const dEntry = state.diapers.find((d) => d.id === state.editingId);
       if (dEntry) {
-        const timeVal = document.getElementById('edit-time-input').value;
-        if (timeVal) {
-          const [hh, mm] = timeVal.split(':').map(Number);
+        if (startVal) {
+          const [hh, mm] = startVal.split(':').map(Number);
           const orig = new Date(dEntry.timestamp);
           orig.setHours(hh, mm, 0, 0);
           dEntry.timestamp = orig.getTime();
@@ -3392,14 +3470,30 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
     } else {
       const entry = state.logs.find((l) => l.id === state.editingId);
       if (entry) {
-        const timeVal = document.getElementById('edit-time-input').value;
-        if (timeVal) {
-          const [hh, mm] = timeVal.split(':').map(Number);
+        let newStart = entry.timestamp;
+        if (startVal) {
+          const [sh, sm] = startVal.split(':').map(Number);
           const orig = new Date(entry.timestamp);
-          const diff = entry.endTimestamp ? (entry.endTimestamp - entry.timestamp) : 0;
-          orig.setHours(hh, mm, 0, 0);
-          entry.timestamp = orig.getTime();
-          if (entry.endTimestamp) entry.endTimestamp = entry.timestamp + diff;
+          orig.setHours(sh, sm, 0, 0);
+          newStart = orig.getTime();
+        }
+        if (entry.type === 'breast') {
+          let newEnd = entry.endTimestamp || newStart;
+          if (endVal) {
+            const [eh, em] = endVal.split(':').map(Number);
+            const endD = new Date(newStart);
+            endD.setHours(eh, em, 0, 0);
+            newEnd = endD.getTime();
+            if (newEnd < newStart) newEnd += 24 * 60 * 60 * 1000;
+          } else if (startVal && entry.endTimestamp) {
+            newEnd = newStart + (entry.endTimestamp - entry.timestamp);
+          }
+          entry.timestamp = newStart;
+          entry.endTimestamp = newEnd;
+          entry.durationMin = Math.max(1, Math.round((newEnd - newStart) / 60000));
+        } else {
+          entry.timestamp = newStart;
+          entry.endTimestamp = newStart;
         }
         if (entry.type === 'bottle' && typeof state.editMl === 'number') {
           entry.ml = state.editMl;
