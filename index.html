@@ -1048,6 +1048,7 @@ body.night-mode .accent-btn { color: #1B1410; }
             <button type="button" id="lang-mix" class="lang-btn px-2.5 py-1 rounded-full transition">Mix</button>
             <button type="button" id="lang-en" class="lang-btn px-2.5 py-1 rounded-full transition">EN</button>
           </div>
+          <span id="header-sync-badge" class="text-xs px-1.5 py-1 rounded-lg select-none" style="background-color: var(--bg-soft);" title="กำลังเชื่อมต่อคลาวด์...">☁️</span>
           <button type="button" id="sound-toggle" class="px-3 py-1.5 rounded-full border flex items-center gap-1.5 text-xs font-semibold transition" style="background-color: var(--bg-card); border-color: var(--border-soft);" title="เสียงเอฟเฟกต์">
             🔇
           </button>
@@ -1124,6 +1125,7 @@ body.night-mode .accent-btn { color: #1B1410; }
               <span data-i18n="importJsonBtn">กู้คืนจากไฟล์</span>
               <input type="file" id="import-json-input" accept=".json" class="hidden" />
             </label>
+            <button type="button" id="restore-auto-backup-btn" class="col-span-2 chip-btn py-2 px-3 rounded-xl text-xs font-semibold">♻️ กู้คืนข้อมูลสำรองอัตโนมัติในเครื่อง</button>
           </div>
           <button type="button" id="reset-all-btn" class="w-full mt-2 py-2 rounded-xl text-xs font-semibold border text-red-500 transition" style="border-color: var(--border-soft);">🗑️ ล้างข้อมูลทั้งหมด • Reset All Data</button>
         </div>
@@ -2089,13 +2091,44 @@ window.MilkySync = (function () {
           return finTs + (Number(state.notifyFeedHours) || 3) * 3600000;
         })()
       };
+      const totalItems = (payload.logs?.length || 0) + (payload.diapers?.length || 0) + (payload.sleepLogs?.length || 0) + (payload.growthLogs?.length || 0);
+      if (totalItems > 0 || payload.babyName) {
+        try {
+          const prevRaw = localStorage.getItem(STORAGE_KEY + '_backup');
+          const prev = prevRaw ? JSON.parse(prevRaw) : null;
+          const prevTotal = prev ? ((prev.logs?.length || 0) + (prev.diapers?.length || 0) + (prev.sleepLogs?.length || 0) + (prev.growthLogs?.length || 0)) : 0;
+          if (totalItems >= prevTotal) {
+            localStorage.setItem(STORAGE_KEY + '_backup', JSON.stringify(payload));
+          }
+        } catch (be) {}
+      }
+      payload.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       if (state.cloudConnected && state.familyCode && window.MilkySync && window.MilkySync.saveSnapshot) {
+        const syncEl = document.getElementById('header-sync-badge');
+        if (syncEl) {
+          syncEl.textContent = '⏳';
+          syncEl.title = 'กำลังซิงก์ขึ้นคลาวด์...';
+        }
+        window._milkyPendingCloudPayload = payload;
+        window._milkyLastPushAt = Date.now();
         clearTimeout(window._milkyCloudPushTimer);
-        window._milkyCloudPushTimer = setTimeout(() => {
-          window._milkyLastPushAt = Date.now();
-          window.MilkySync.saveSnapshot(state.familyCode, payload);
-        }, 600);
+        window._milkyCloudPushTimer = setTimeout(async () => {
+          const pToSend = window._milkyPendingCloudPayload || payload;
+          const ok = await window.MilkySync.saveSnapshot(state.familyCode, pToSend);
+          if (syncEl) {
+            if (ok) {
+              const tStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+              syncEl.textContent = '☁️';
+              syncEl.title = `ซิงก์แล้ว ${tStr} (${state.familyCode})`;
+              syncEl.dataset.syncedAt = String(Date.now());
+              window._milkyPendingCloudPayload = null;
+            } else {
+              syncEl.textContent = '⚠️';
+              syncEl.title = 'ซิงก์ไม่สำเร็จ (จะลองใหม่เมื่อเปิดแอปอีกครั้ง)';
+            }
+          }
+        }, 120);
       }
     } catch (e) {}
   }
@@ -4097,6 +4130,43 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
     e.target.value = '';
   });
 
+  const restoreAutoBtn = document.getElementById('restore-auto-backup-btn');
+  if (restoreAutoBtn) {
+    restoreAutoBtn.addEventListener('click', () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY + '_backup');
+        if (!raw) {
+          showToast('ยังไม่พบข้อมูลสำรองอัตโนมัติในเครื่องนี้ครับ');
+          return;
+        }
+        const p = JSON.parse(raw);
+        if (Array.isArray(p.logs)) state.logs = p.logs;
+        if (Array.isArray(p.diapers)) state.diapers = p.diapers;
+        if (Array.isArray(p.sleepLogs)) state.sleepLogs = p.sleepLogs;
+        if (Array.isArray(p.growthLogs)) state.growthLogs = p.growthLogs;
+        if (p.babyName) state.babyName = p.babyName;
+        if (p.babyDob) state.babyDob = p.babyDob;
+        if (p.babyBirthTime !== undefined) state.babyBirthTime = p.babyBirthTime;
+        if (p.babyBloodType !== undefined) state.babyBloodType = p.babyBloodType;
+        if (typeof p.stars === 'number') state.stars = p.stars;
+        if (p.pet) state.pet = p.pet;
+        if (p.avatar) state.avatar = p.avatar;
+        if (p.milestones) state.milestones = p.milestones;
+        if (p.vaccines) state.vaccines = p.vaccines;
+        if (Array.isArray(p.customMilestones)) state.customMilestones = p.customMilestones;
+        if (Array.isArray(p.hiddenMilestones)) state.hiddenMilestones = p.hiddenMilestones;
+        if (Array.isArray(p.customVaccines)) state.customVaccines = p.customVaccines;
+        if (Array.isArray(p.hiddenVaccines)) state.hiddenVaccines = p.hiddenVaccines;
+        persistState();
+        renderAll();
+        closeModal('family-modal');
+        showToast('กู้คืนข้อมูลสำรองสำเร็จแล้ว ♻️');
+      } catch (err) {
+        showToast('กู้คืนข้อมูลสำรองไม่สำเร็จครับ');
+      }
+    });
+  }
+
   // 2-Tap Safe Reset All Data
   const resetAllBtn = document.getElementById('reset-all-btn');
   if (resetAllBtn) {
@@ -4811,32 +4881,86 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
       });
     }
 
-    function applyRemoteSnapshot(remoteDoc) {
+    function mergeById(localArr, remoteArr, sortKey) {
+      const map = new Map();
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach((it) => { if (it && it.id) map.set(it.id, it); });
+      (Array.isArray(localArr) ? localArr : []).forEach((it) => { if (it && it.id) map.set(it.id, it); });
+      const out = Array.from(map.values());
+      if (sortKey === 'date') {
+        out.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      } else {
+        out.sort((a, b) => (b[sortKey] || b.timestamp || 0) - (a[sortKey] || a.timestamp || 0));
+      }
+      return out;
+    }
+
+    function applyRemoteSnapshot(remoteDoc, forceJoin) {
       if (!remoteDoc || !remoteDoc.payload) return;
-      if (window._milkyLastPushAt && Math.abs(Date.now() - window._milkyLastPushAt) < 1800) return;
+      if (!forceJoin && window._milkyLastPushAt && Math.abs(Date.now() - window._milkyLastPushAt) < 2000) return;
       const p = remoteDoc.payload;
-      if (Array.isArray(p.logs)) state.logs = p.logs;
-      if (Array.isArray(p.diapers)) state.diapers = p.diapers;
-      if (Array.isArray(p.sleepLogs)) state.sleepLogs = p.sleepLogs;
-      if (p.babyStatus) state.babyStatus = p.babyStatus;
-      if (p.statusStartedAt !== undefined) state.statusStartedAt = p.statusStartedAt;
-      if (typeof p.stars === 'number') state.stars = p.stars;
-      if (p.babyName) state.babyName = p.babyName;
-      if (p.babyDob) state.babyDob = p.babyDob;
-      if (p.pet) state.pet = p.pet;
-      if (p.avatar) state.avatar = p.avatar;
-      if (p.milestones) state.milestones = p.milestones;
-      if (p.vaccines) state.vaccines = p.vaccines;
-      if (p.babyBirthTime !== undefined) state.babyBirthTime = p.babyBirthTime;
-      if (p.babyBloodType !== undefined) state.babyBloodType = p.babyBloodType;
-      if (Array.isArray(p.customMilestones)) state.customMilestones = p.customMilestones;
-      if (Array.isArray(p.hiddenMilestones)) state.hiddenMilestones = p.hiddenMilestones;
-      if (Array.isArray(p.customVaccines)) state.customVaccines = p.customVaccines;
-      if (Array.isArray(p.hiddenVaccines)) state.hiddenVaccines = p.hiddenVaccines;
-      if (Array.isArray(p.growthLogs)) state.growthLogs = p.growthLogs;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+      const prevLogsLen = state.logs.length + state.diapers.length + state.sleepLogs.length + (state.growthLogs || []).length;
+
+      // UNION-MERGE by id: never silently wipe newer local entries when joining/syncing!
+      state.logs = mergeById(state.logs, p.logs, 'timestamp');
+      state.diapers = mergeById(state.diapers, p.diapers, 'timestamp');
+      state.sleepLogs = mergeById(state.sleepLogs, p.sleepLogs, 'startTs');
+      state.growthLogs = mergeById(state.growthLogs, p.growthLogs, 'date');
+
+      const mergedLen = state.logs.length + state.diapers.length + state.sleepLogs.length + (state.growthLogs || []).length;
+      const remoteLen = (Array.isArray(p.logs) ? p.logs.length : 0) + (Array.isArray(p.diapers) ? p.diapers.length : 0) + (Array.isArray(p.sleepLogs) ? p.sleepLogs.length : 0) + (Array.isArray(p.growthLogs) ? p.growthLogs.length : 0);
+
+      // Scalar fields: prefer whichever snapshot is newer
+      const remoteUpdated = Number(remoteDoc.updatedAt || p.updatedAt || 0);
+      const localUpdated = Number((loadPersisted() || {}).updatedAt || 0);
+      const useRemoteScalars = forceJoin || remoteUpdated >= localUpdated || !state.babyName;
+      if (useRemoteScalars) {
+        if (p.babyStatus) state.babyStatus = p.babyStatus;
+        if (p.statusStartedAt !== undefined) state.statusStartedAt = p.statusStartedAt;
+        if (typeof p.stars === 'number') state.stars = Math.max(state.stars || 0, p.stars);
+        if (p.babyName) state.babyName = p.babyName;
+        if (p.babyDob) state.babyDob = p.babyDob;
+        if (p.pet) state.pet = p.pet;
+        if (p.avatar) state.avatar = p.avatar;
+        if (p.babyBirthTime !== undefined && p.babyBirthTime !== '') state.babyBirthTime = p.babyBirthTime;
+        if (p.babyBloodType !== undefined && p.babyBloodType !== '') state.babyBloodType = p.babyBloodType;
+      }
+      state.milestones = { ...(p.milestones || {}), ...(state.milestones || {}) };
+      state.vaccines = { ...(p.vaccines || {}), ...(state.vaccines || {}) };
+      if (Array.isArray(p.customMilestones)) state.customMilestones = mergeById(state.customMilestones, p.customMilestones, 'id');
+      if (Array.isArray(p.hiddenMilestones)) state.hiddenMilestones = Array.from(new Set([...(state.hiddenMilestones || []), ...p.hiddenMilestones]));
+      if (Array.isArray(p.customVaccines)) state.customVaccines = mergeById(state.customVaccines, p.customVaccines, 'id');
+      if (Array.isArray(p.hiddenVaccines)) state.hiddenVaccines = Array.from(new Set([...(state.hiddenVaccines || []), ...p.hiddenVaccines]));
+
+      const syncEl = document.getElementById('header-sync-badge');
+      if (syncEl) {
+        const tStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        syncEl.textContent = '☁️';
+        syncEl.title = `ซิงก์ล่าสุด ${tStr} (${state.familyCode})`;
+      }
+
+      // If local had unsynced entries missing on remote, push the merged superset back up immediately!
+      if (mergedLen > remoteLen || mergedLen > prevLogsLen) {
+        persistState();
+      } else {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...p, logs: state.logs, diapers: state.diapers, sleepLogs: state.sleepLogs, growthLogs: state.growthLogs, milestones: state.milestones, vaccines: state.vaccines, updatedAt: Date.now() })); } catch (e) {}
+      }
       renderAll();
     }
+
+    // Flush pending cloud write immediately when user locks screen or switches app on iPhone
+    function flushPendingCloud() {
+      if (state.cloudConnected && state.familyCode && window._milkyPendingCloudPayload && window.MilkySync && window.MilkySync.saveSnapshot) {
+        window.MilkySync.saveSnapshot(state.familyCode, window._milkyPendingCloudPayload);
+        window._milkyPendingCloudPayload = null;
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushPendingCloud();
+    });
+    window.addEventListener('pagehide', flushPendingCloud);
+    window.addEventListener('online', () => {
+      if (state.cloudConnected && state.familyCode) persistState();
+    });
 
     if (window.MilkySync && window.MilkySync.initCloud()) {
       state.cloudConnected = true;
@@ -4869,7 +4993,7 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
         persistState();
         if (state.cloudConnected) {
           const snap = await window.MilkySync.fetchSnapshot(code);
-          if (snap) applyRemoteSnapshot(snap);
+          if (snap) applyRemoteSnapshot(snap, true);
           window.MilkySync.subscribeRoom(code, applyRemoteSnapshot);
           showToast('เชื่อมต่อห้อง ' + code + ' แล้ว ☁️');
         }
