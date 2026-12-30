@@ -2086,7 +2086,8 @@ window.MilkySync = (function () {
           : null,
         nextFeedNotifyAt: (() => {
           if (!state.notifyFeed || !state.logs || state.logs.length === 0) return null;
-          const latest = [...state.logs].sort((a, b) => (b.endTimestamp || b.timestamp) - (a.endTimestamp || a.timestamp))[0];
+          const pLogs = state.logs.filter((l) => (l.endTimestamp || l.timestamp) <= Date.now() + 5 * 60000);
+          const latest = (pLogs.length > 0 ? pLogs : [...state.logs]).sort((a, b) => (b.endTimestamp || b.timestamp) - (a.endTimestamp || a.timestamp))[0];
           const finTs = latest.endTimestamp || latest.timestamp;
           return finTs + (Number(state.notifyFeedHours) || 3) * 3600000;
         })()
@@ -2854,7 +2855,9 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
   }
 
   function renderElapsedAndStats() {
-    const allSorted = [...state.logs].sort((a, b) => (b.endTimestamp || b.timestamp) - (a.endTimestamp || a.timestamp));
+    const nowTs = Date.now();
+    const pastLogs = state.logs.filter((l) => (l.endTimestamp || l.timestamp) <= nowTs + 5 * 60000);
+    const allSorted = (pastLogs.length > 0 ? pastLogs : [...state.logs]).sort((a, b) => (b.endTimestamp || b.timestamp) - (a.endTimestamp || a.timestamp));
     const reminderMin = ((window.MILKY_CONFIG && window.MILKY_CONFIG.DEFAULT_REMINDER_HOURS) || 3) * 60;
     const labelEl = document.getElementById('last-fed-label');
     const elapsedEl = document.getElementById('elapsed-display');
@@ -3936,6 +3939,9 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
           const [sh, sm] = startVal.split(':').map(Number);
           const orig = new Date(entry.timestamp);
           orig.setHours(sh, sm, 0, 0);
+          if (orig.getTime() > Date.now() + 5 * 60000) {
+            orig.setTime(orig.getTime() - 24 * 60 * 60 * 1000);
+          }
           newStart = orig.getTime();
         }
         if (entry.type === 'breast') {
@@ -3946,6 +3952,10 @@ const roomUnlocked = [10,25,45,70].filter(v => state.stars >= v).length;
             endD.setHours(eh, em, 0, 0);
             newEnd = endD.getTime();
             if (newEnd < newStart) newEnd += 24 * 60 * 60 * 1000;
+            if (newEnd > Date.now() + 5 * 60000 && newStart > 24 * 60 * 60 * 1000) {
+              newStart -= 24 * 60 * 60 * 1000;
+              newEnd -= 24 * 60 * 60 * 1000;
+            }
           } else if (startVal && entry.endTimestamp) {
             newEnd = newStart + (entry.endTimestamp - entry.timestamp);
           }
